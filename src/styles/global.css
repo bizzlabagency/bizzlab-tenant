@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+/* Token semantik resmi BizzLab (Default Light, Dark Mode, Pro Studio). */
+@theme {
+  --color-*: initial;
+
+  --color-canvas: #f7f8fb;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f3f9;
+  --color-border: #e4e7ee;
+  --color-border-strong: #cbd2e1;
+  --color-text: #141a2a;
+  --color-body: #475467;
+  --color-muted: #5b6478;
+
+  /* Warna aksen utama BizzLab (#4132CD) */
+  --color-primary: #4132cd;
+  --color-primary-hover: #3124a8;
+  --color-primary-soft: #eef0fe;
+  --color-on-primary: #ffffff;
+
+  --color-midnight: #0f1426;
+  --color-midnight-surface: #18203a;
+  --color-midnight-border: #273257;
+  --color-midnight-muted: #a6b0cf;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-danger-border: #fecdca;
+
+  --color-success: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-success-border: #abefc6;
+
+  --color-warning: #b54708;
+  --color-warning-soft: #fffaeb;
+  --color-warning-border: #fedf89;
+
+  --color-info: #026aa2;
+  --color-info-soft: #f0f9ff;
+  --color-info-border: #b9e6fe;
+
+  --color-violet: #6938ef;
+  --color-violet-soft: #f4f3ff;
+  --color-violet-border: #d9d6fe;
+
+  --color-teal: #0e9384;
+  --color-teal-soft: #f0fdf9;
+  --color-teal-border: #99f6e0;
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-canvas: #0b0f19;
+    --color-surface: #131926;
+    --color-surface-alt: #1b2336;
+    --color-border: #253047;
+    --color-border-strong: #374667;
+    --color-text: #eef2ff;
+    --color-body: #c7d0e2;
+    --color-muted: #93a1be;
+
+    --color-primary: #7c74ff;
+    --color-primary-hover: #918aff;
+    --color-primary-soft: rgba(124, 116, 255, 0.16);
+    --color-on-primary: #ffffff;
+
+    --color-danger: #fb7185;
+    --color-danger-soft: rgba(244, 63, 94, 0.14);
+    --color-danger-border: rgba(251, 113, 133, 0.3);
+
+    --color-success: #34d399;
+    --color-success-soft: rgba(16, 185, 129, 0.14);
+    --color-success-border: rgba(52, 211, 153, 0.3);
+
+    --color-warning: #fbbf24;
+    --color-warning-soft: rgba(245, 158, 11, 0.14);
+    --color-warning-border: rgba(251, 191, 36, 0.3);
+
+    --color-info: #38bdf8;
+    --color-info-soft: rgba(56, 189, 248, 0.14);
+    --color-info-border: rgba(56, 189, 248, 0.3);
+
+    --color-violet: #a78bfa;
+    --color-violet-soft: rgba(167, 139, 250, 0.16);
+    --color-violet-border: rgba(167, 139, 250, 0.3);
+
+    --color-teal: #2dd4bf;
+    --color-teal-soft: rgba(45, 212, 191, 0.14);
+    --color-teal-border: rgba(45, 212, 191, 0.3);
+  }
+
+  :root[data-theme='pro'] {
+    color-scheme: light;
+
+    --color-canvas: #f4f6fc;
+    --color-surface: #ffffff;
+    --color-surface-alt: #edf0fa;
+    --color-border: #dfe4f2;
+    --color-border-strong: #c2cbe2;
+    --color-text: #101626;
+    --color-body: #3e4b64;
+    --color-muted: #58647d;
+
+    --color-primary: #4132cd;
+    --color-primary-hover: #3124a8;
+    --color-primary-soft: #eaedff;
+    --color-on-primary: #ffffff;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-text antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  :root[data-theme='pro'] body {
+    background-image:
+      radial-gradient(circle at 18% -8%, rgba(65, 50, 205, 0.065) 0%, rgba(65, 50, 205, 0) 42%),
+      radial-gradient(circle at 86% 0%, rgba(2, 106, 162, 0.05) 0%, rgba(2, 106, 162, 0) 36%);
+    background-attachment: fixed;
+  }
+}
+
+.bizzlab-card {
+  transition:
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='pro'] .bizzlab-card {
+  border-color: rgba(203, 210, 225, 0.72);
+  box-shadow:
+    0 1px 2px rgba(16, 22, 38, 0.035),
+    0 6px 18px -6px rgba(65, 50, 205, 0.06);
+}
+
+:root[data-theme='pro'] .bizzlab-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(65, 50, 205, 0.32);
+  box-shadow:
+    0 6px 16px -4px rgba(16, 22, 38, 0.06),
+    0 14px 28px -8px rgba(65, 50, 205, 0.11);
+}
+
+.bizzlab-kpi-value {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='pro'] .bizzlab-sidebar {
+  box-shadow: 1px 0 0 rgba(65, 50, 205, 0.05), 4px 0 24px -12px rgba(16, 22, 38, 0.06);
+}
+
+:root[data-theme='pro'] .bizzlab-topbar {
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+}
+
+@media print {
+  :root,
+  :root[data-theme='dark'],
+  :root[data-theme='pro'] {
+    color-scheme: light !important;
+    --color-canvas: #ffffff !important;
+    --color-surface: #ffffff !important;
+    --color-surface-alt: #f4f6f9 !important;
+    --color-border: #d8dee9 !important;
+    --color-text: #141a2a !important;
+    --color-body: #475467 !important;
+    --color-muted: #5b6478 !important;
+    --color-primary: #4132cd !important;
+    --color-primary-soft: #eef0fe !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #141a2a !important;
+  }
+}

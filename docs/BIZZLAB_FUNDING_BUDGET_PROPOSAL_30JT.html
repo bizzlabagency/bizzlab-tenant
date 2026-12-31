@@ -1,0 +1,2113 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BizzLab Digital &amp; Solutions — Proposal Anggaran Penggunaan Dana (Rp30.000.000)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --canvas: #f7f8fb;
+        --surface: #ffffff;
+        --surface-alt: #f1f3f9;
+        --border: #e4e7ee;
+        --border-strong: #cbd2e1;
+        --text: #141a2a;
+        --body: #475467;
+        --muted: #5b6478;
+        --primary: #4132cd;
+        --primary-hover: #3124a8;
+        --primary-soft: #eef0fe;
+        --midnight: #0f1426;
+        --midnight-surface: #18203a;
+        --midnight-border: #273257;
+        --midnight-muted: #a6b0cf;
+        --success: #067647;
+        --success-soft: #ecfdf3;
+        --success-border: #abefc6;
+        --warning: #b54708;
+        --warning-soft: #fffaeb;
+        --warning-border: #fedf89;
+        --danger: #b42318;
+        --danger-soft: #fef3f2;
+        --danger-border: #fecdca;
+        --info: #026aa2;
+        --info-soft: #f0f9ff;
+        --info-border: #b9e6fe;
+        --violet: #6938ef;
+        --violet-soft: #f4f3ff;
+        --teal: #0e9384;
+        --teal-soft: #f0fdf9;
+        --amber: #d97706;
+        --slate: #64748b;
+        --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Top Utility Bar (Screen only) */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(15, 20, 38, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--midnight-border);
+        color: #fff;
+        padding: 10px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4132cd, #6938ef);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 14px;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(65, 50, 205, 0.45);
+      }
+
+      .topbar-nav {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+
+      .topbar-nav a {
+        color: var(--midnight-muted);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.15s ease;
+      }
+
+      .topbar-nav a:hover {
+        color: #fff;
+      }
+
+      .btn-print {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s ease;
+      }
+
+      .btn-print:hover {
+        background: var(--primary-hover);
+      }
+
+      /* Container */
+      .page {
+        max-width: 1080px;
+        margin: 28px auto 64px;
+        padding: 0 20px;
+      }
+
+      /* Cover / Hero */
+      .hero {
+        background: linear-gradient(135deg, #0f1426 0%, #171f3b 58%, #262169 100%);
+        color: #fff;
+        border-radius: 18px;
+        padding: 40px 44px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(15, 20, 38, 0.14);
+        margin-bottom: 24px;
+      }
+
+      .hero::after {
+        content: '';
+        position: absolute;
+        right: -80px;
+        top: -80px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(105, 56, 239, 0.32), transparent 70%);
+        pointer-events: none;
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #c7ceff;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        font-family: var(--font-display);
+        font-size: 32px;
+        line-height: 1.2;
+        margin: 0 0 10px;
+        letter-spacing: -0.025em;
+        max-width: 780px;
+      }
+
+      .hero-sub {
+        color: #cbd5e1;
+        font-size: 15px;
+        max-width: 760px;
+        margin: 0 0 28px;
+      }
+
+      .hero-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        padding-top: 22px;
+      }
+
+      .hero-meta-item {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+
+      .hero-meta-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--midnight-muted);
+        margin-bottom: 4px;
+      }
+
+      .hero-meta-val {
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      /* Section Cards */
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px 32px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+      }
+
+      .section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+      }
+
+      .section-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 13px;
+        margin-right: 10px;
+        flex-shrink: 0;
+      }
+
+      h2 {
+        font-family: var(--font-display);
+        font-size: 20px;
+        letter-spacing: -0.015em;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        color: var(--text);
+      }
+
+      .section-tag {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      h3 {
+        font-family: var(--font-display);
+        font-size: 15.5px;
+        margin: 22px 0 10px;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: var(--body);
+      }
+
+      /* KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin: 18px 0;
+      }
+
+      .kpi {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+
+      .kpi.highlight {
+        background: var(--primary-soft);
+        border-color: #c7d2fe;
+      }
+
+      .kpi-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .kpi-value {
+        font-family: var(--font-display);
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -0.02em;
+      }
+
+      .kpi.highlight .kpi-value {
+        color: var(--primary);
+      }
+
+      .kpi-note {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* Callouts */
+      .callout {
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin: 16px 0;
+        font-size: 13.2px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--body);
+      }
+
+      .callout.primary {
+        background: var(--primary-soft);
+        border-color: #cfd4ff;
+        color: #241b7a;
+      }
+
+      .callout.success {
+        background: var(--success-soft);
+        border-color: var(--success-border);
+        color: #055031;
+      }
+
+      .callout.warning {
+        background: var(--warning-soft);
+        border-color: var(--warning-border);
+        color: #7a2e0e;
+      }
+
+      .callout strong {
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 12px 0 18px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.7px;
+      }
+
+      thead th {
+        background: var(--surface-alt);
+        color: var(--text);
+        font-weight: 700;
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--body);
+        vertical-align: top;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr.subtotal-row td {
+        background: #f8f9fc;
+        font-weight: 700;
+        color: var(--text);
+        border-top: 1px solid var(--border-strong);
+      }
+
+      tbody tr.grandtotal-row td {
+        background: var(--midnight);
+        color: #fff;
+        font-weight: 700;
+        font-family: var(--font-display);
+      }
+
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .code-id {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--primary-soft);
+        padding: 2px 6px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .badge-critical {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border: 1px solid var(--danger-border);
+      }
+
+      .badge-high {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border: 1px solid #d1d5ff;
+      }
+
+      .badge-medium {
+        background: var(--info-soft);
+        color: var(--info);
+        border: 1px solid var(--info-border);
+      }
+
+      .badge-reserve {
+        background: var(--success-soft);
+        color: var(--success);
+        border: 1px solid var(--success-border);
+      }
+
+      .badge-commit {
+        background: var(--success-soft);
+        color: var(--success);
+        border: 1px solid var(--success-border);
+      }
+
+      .badge-target {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border: 1px solid #d1d5ff;
+      }
+
+      .badge-assume {
+        background: var(--warning-soft);
+        color: var(--warning);
+        border: 1px solid var(--warning-border);
+      }
+
+      /* Category Subheader */
+      .cat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 22px 0 8px;
+      }
+
+      .cat-head h3 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .cat-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .cat-amount {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 14px;
+        color: var(--text);
+      }
+
+      /* Visualization Layouts */
+      .viz-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 28px;
+        align-items: center;
+        margin: 14px 0 22px;
+      }
+
+      .donut-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      .bar-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .bar-row {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .bar-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 12.8px;
+      }
+
+      .bar-name {
+        font-weight: 600;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .bar-val {
+        font-variant-numeric: tabular-nums;
+        color: var(--body);
+        font-weight: 600;
+      }
+
+      .bar-track {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--surface-alt);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 999px;
+      }
+
+      /* Stacked Bar */
+      .stacked-bar {
+        display: flex;
+        height: 22px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        margin: 10px 0 12px;
+      }
+
+      .stacked-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: 12.5px;
+        color: var(--body);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .legend-swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+
+      /* Chart Box */
+      .chart-box {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 18px 12px;
+        margin: 14px 0 20px;
+      }
+
+      .chart-title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+
+      .chart-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+
+      /* Roadmap Grid */
+      .phase-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin: 14px 0 18px;
+      }
+
+      .phase-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        background: var(--surface-alt);
+      }
+
+      .phase-badge {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary);
+        margin-bottom: 4px;
+      }
+
+      .phase-title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--text);
+        margin-bottom: 8px;
+      }
+
+      .phase-card ul {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 12.5px;
+        color: var(--body);
+      }
+
+      .phase-card li {
+        margin-bottom: 4px;
+      }
+
+      /* 3-Column Distinction Cards */
+      .tri-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin: 14px 0 18px;
+      }
+
+      .tri-card {
+        border-radius: 12px;
+        padding: 16px;
+        border: 1px solid var(--border);
+      }
+
+      .tri-card.commit {
+        background: var(--success-soft);
+        border-color: var(--success-border);
+      }
+
+      .tri-card.target {
+        background: var(--primary-soft);
+        border-color: #cfd4ff;
+      }
+
+      .tri-card.assume {
+        background: var(--warning-soft);
+        border-color: var(--warning-border);
+      }
+
+      .tri-card h4 {
+        margin: 0 0 8px;
+        font-family: var(--font-display);
+        font-size: 14px;
+      }
+
+      .tri-card p {
+        font-size: 12.5px;
+        margin: 0;
+        color: var(--text);
+      }
+
+      /* Governance Grid */
+      .gov-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin: 12px 0 18px;
+      }
+
+      .gov-item {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .gov-item h4 {
+        margin: 0 0 6px;
+        font-family: var(--font-display);
+        font-size: 13.8px;
+        color: var(--text);
+      }
+
+      .gov-item p {
+        margin: 0;
+        font-size: 12.6px;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 16px 0 8px;
+      }
+
+      /* Responsive */
+      @media (max-width: 860px) {
+        .hero {
+          padding: 28px 22px;
+        }
+        .hero-meta-grid,
+        .kpi-grid,
+        .phase-grid,
+        .tri-grid,
+        .gov-grid,
+        .viz-grid {
+          grid-template-columns: 1fr;
+        }
+        section.card {
+          padding: 20px 18px;
+        }
+        .topbar-nav {
+          display: none;
+        }
+      }
+
+      /* Print / PDF Styling */
+      @page {
+        size: A4 portrait;
+        margin: 12mm 11mm;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          font-size: 11px;
+          line-height: 1.45;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .topbar {
+          display: none !important;
+        }
+        .page {
+          max-width: 100%;
+          margin: 0;
+          padding: 0;
+        }
+        .hero {
+          box-shadow: none;
+          padding: 24px 26px;
+          margin-bottom: 14px;
+          break-inside: avoid;
+        }
+        .hero h1 {
+          font-size: 22px;
+        }
+        section.card {
+          box-shadow: none;
+          padding: 16px 18px;
+          margin-bottom: 12px;
+          border-radius: 10px;
+        }
+        .kpi,
+        .callout,
+        .chart-box,
+        .donut-wrap,
+        .phase-card,
+        .tri-card,
+        .gov-item,
+        tr {
+          break-inside: avoid;
+        }
+        table {
+          font-size: 10px;
+        }
+        thead th,
+        tbody td {
+          padding: 6px 7px;
+        }
+        .page-break {
+          page-break-before: always;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark">B</span>
+        <span>BizzLab Digital &amp; Solutions — Use of Funds Proposal (Rp30 Jt)</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigasi Dokumen">
+        <a href="#sec-1">Ringkasan</a>
+        <a href="#sec-2">Total Dana</a>
+        <a href="#sec-3">Rincian Item</a>
+        <a href="#sec-4">Visualisasi</a>
+        <a href="#sec-5">Cash Flow 6 Bln</a>
+        <a href="#sec-6">Timeline</a>
+        <a href="#sec-7">Outcomes</a>
+        <a href="#sec-8">Risiko</a>
+        <a href="#sec-9">Akuntabilitas</a>
+      </nav>
+      <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+    </header>
+
+    <main class="page">
+      <!-- HERO COVER -->
+      <div class="hero">
+        <div class="hero-eyebrow">Investor-Facing Use of Funds Proposal &bull; Versi 1.0</div>
+        <h1>Rencana Anggaran Penggunaan Dana Rp30.000.000</h1>
+        <p class="hero-sub">
+          Akselerasi Komersialisasi <strong>BizzLab CRM</strong> &amp; Penguatan Fondasi Ekosistem SaaS
+          <strong>BizzLab Digital &amp; Solutions</strong> untuk Horison Eksekusi 6 Bulan.
+        </p>
+        <div class="hero-meta-grid">
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">Total Pendanaan</div>
+            <div class="hero-meta-val">Rp30.000.000</div>
+          </div>
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">Penyerapan Terencana (6 Bln)</div>
+            <div class="hero-meta-val">Rp27.000.000 (90%)</div>
+          </div>
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">Cadangan Strategis</div>
+            <div class="hero-meta-val">Rp3.000.000 (10%)</div>
+          </div>
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">Fixed Core Burn / Bln</div>
+            <div class="hero-meta-val">Rp1.825.000</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: EXECUTIVE SUMMARY -->
+      <section class="card" id="sec-1">
+        <div class="section-header">
+          <h2><span class="section-num">1</span>Executive Summary</h2>
+          <span class="section-tag">Ikhtisar Strategis</span>
+        </div>
+
+        <p>
+          <strong>BizzLab Digital &amp; Solutions</strong> mengembangkan platform SaaS B2B modern bagi UMKM bertumbuh
+          dan bisnis jasa di Indonesia yang masih mengelola prospek, pelanggan, dan operasional harian secara manual.
+          Produk flagship <strong>BizzLab CRM</strong> dibangun dengan standar arsitektur produksi modern
+          (<em>isolated multi-tenant workspace</em>, keamanan tingkat lanjut, dan model monetisasi
+          <code>Free</code> ke <code>Pro</code>) yang juga menjadi <em>blueprint</em> ekosistem produk BizzLab termasuk
+          <strong>BizzLab Tenant</strong>.
+        </p>
+        <p>
+          Dana sebesar <strong>Rp30.000.000</strong> diposisikan sebagai <strong>modal akselerasi terukur selama 6
+          bulan</strong> untuk membawa BizzLab CRM dari fase <em>Late MVP</em> menuju <strong>Commercial Launch &amp;
+          Validasi Monetisasi Awal</strong> secara hemat modal (<em>capital-efficient</em>), tanpa menanggung gaji atau
+          biaya pribadi founder.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="kpi-label">Total Funding Request</div>
+            <div class="kpi-value">Rp30.000.000</div>
+            <div class="kpi-note">Tepat 100% terpetakan &bull; Rp0 biaya pribadi</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Avg. Planned Burn (B1–B6)</div>
+            <div class="kpi-value">Rp4.500.000</div>
+            <div class="kpi-note">Fixed Core Burn hanya Rp1.825.000/bln</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Zero-Revenue Runway</div>
+            <div class="kpi-value">6,0 + 1,6 Bln</div>
+            <div class="kpi-note">Saldo akhir B6 tetap Rp3.000.000 utuh</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Target Paying B6 (Asumsi)</div>
+            <div class="kpi-value">10 – 20 Klien</div>
+            <div class="kpi-note">10 klien @Rp199rb tutup 100% Core Burn</div>
+          </div>
+        </div>
+
+        <div class="callout primary">
+          <strong>Prinsip Disiplin Modal &amp; Estimasi:</strong> Seluruh harga satuan menggunakan
+          <strong>estimasi harga pasar Indonesia yang wajar</strong> (ditandai sebagai estimasi) dan bukan kontrak vendor
+          mengikat. Belanja pemasaran diterapkan secara <strong>Stage-Gated</strong> dan dana cadangan
+          <strong>Rp3.000.000</strong> tidak otomatis dibelanjakan tanpa pemicu terukur.
+        </div>
+      </section>
+
+      <!-- SECTION 2: TOTAL FUNDING REQUEST -->
+      <section class="card" id="sec-2">
+        <div class="section-header">
+          <h2><span class="section-num">2</span>Total Funding Request: Rp30.000.000</h2>
+          <span class="section-tag">Struktur &amp; Klasifikasi</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kategori Anggaran</th>
+                <th class="num">Alokasi (IDR)</th>
+                <th class="num">Bobot</th>
+                <th>Sifat Dominan</th>
+                <th>Fokus Strategis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><strong>Marketing &amp; Customer Acquisition</strong></td>
+                <td class="num"><strong>Rp7.800.000</strong></td>
+                <td class="num">26,00%</td>
+                <td>Recurring (Stage-Gated)</td>
+                <td>Validasi <em>demand</em>, iklan terukur, konten demo &amp; kampanye peluncuran</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><strong>Product Development</strong></td>
+                <td class="num"><strong>Rp6.500.000</strong></td>
+                <td class="num">21,67%</td>
+                <td>Recurring &amp; Milestone QA</td>
+                <td>Penyempurnaan BizzLab CRM, AI/API tools, UI/UX &amp; QA/Security 2 siklus</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><strong>Infrastructure &amp; Security</strong></td>
+                <td class="num"><strong>Rp4.800.000</strong></td>
+                <td class="num">16,00%</td>
+                <td>Recurring &amp; Tahunan</td>
+                <td>Cloud VPS, MongoDB Replica Set, domain <code>.com/.id</code>, Resend, R2, monitoring</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><strong>Legal &amp; Compliance</strong></td>
+                <td class="num"><strong>Rp3.300.000</strong></td>
+                <td class="num">11,00%</td>
+                <td>One-Time</td>
+                <td>PT Perorangan (NIB/NPWP), merek DJKI (UMK), dokumen ToS &amp; UU PDP</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><strong>Contingency (Dana Cadangan)</strong></td>
+                <td class="num"><strong>Rp3.000.000</strong></td>
+                <td class="num">10,00%</td>
+                <td>Reserve (On-Trigger)</td>
+                <td>Proteksi lonjakan <em>usage/cloud</em>, kurs USD &amp; fleksibilitas strategis</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><strong>Branding &amp; Sales Collateral</strong></td>
+                <td class="num"><strong>Rp2.700.000</strong></td>
+                <td class="num">9,00%</td>
+                <td>One-Time</td>
+                <td>Company profile, sales/pitch deck, brand guidelines &amp; copywriting landing page</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><strong>Business Operations</strong></td>
+                <td class="num"><strong>Rp1.900.000</strong></td>
+                <td class="num">6,33%</td>
+                <td>Recurring &amp; Kuartalan</td>
+                <td>Email korporat, nomor WA support resmi, e-Materai, administrasi giro &amp; pembukuan</td>
+              </tr>
+              <tr class="grandtotal-row">
+                <td colspan="2">TOTAL FUNDING REQUEST (23 ITEM / POOL)</td>
+                <td class="num">Rp30.000.000</td>
+                <td class="num">100,00%</td>
+                <td colspan="2">Tepat Rp30.000.000 &bull; Rp0 Biaya Pribadi Founder</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Proporsi Pengeluaran: Recurring vs One-Time vs Contingency Reserve</h3>
+        <div class="stacked-bar" aria-label="Proporsi Recurring, One-Time, dan Contingency">
+          <div style="width: 59.17%; background: #4132cd" title="Recurring: 59,17% (Rp17.750.000)"></div>
+          <div style="width: 30.83%; background: #026aa2" title="One-Time: 30,83% (Rp9.250.000)"></div>
+          <div style="width: 10%; background: #067647" title="Contingency Reserve: 10,00% (Rp3.000.000)"></div>
+        </div>
+        <div class="stacked-legend">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #4132cd"></span>
+            <strong>Recurring Expenses:</strong> Rp17.750.000 (59,17%)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #026aa2"></span>
+            <strong>One-Time Setup &amp; Assets:</strong> Rp9.250.000 (30,83%)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #067647"></span>
+            <strong>Contingency Reserve:</strong> Rp3.000.000 (10,00%)
+          </span>
+        </div>
+      </section>
+
+      <!-- SECTION 3: DETAILED BUDGET BREAKDOWN -->
+      <section class="card page-break" id="sec-3">
+        <div class="section-header">
+          <h2><span class="section-num">3</span>Detailed Budget Breakdown</h2>
+          <span class="section-tag">Analisis Item &amp; Justifikasi Bisnis</span>
+        </div>
+        <p>
+          Setiap item mencantumkan deskripsi tujuan, estimasi harga satuan pasar Indonesia, kuantitas, total biaya,
+          prioritas, periode pengeluaran, dan justifikasi bisnis. Total seluruh item tepat <strong>Rp30.000.000</strong>.
+        </p>
+
+        <!-- 3.1 Product Development -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #6938ef"></span>3.1 Product Development</h3>
+          <span class="cat-amount">Rp6.500.000 (21,67%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">PD-01</span></td>
+                <td><strong>AI Coding &amp; Engineering Suite</strong> <em>(Estimasi)</em><br />Alat bantu rekayasa &amp; AI coding untuk akselerasi fitur CRM, <em>refactoring</em>, dan dokumentasi.</td>
+                <td class="num">Rp350.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp2.100.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Mempercepat rilis fitur oleh tim <em>lean</em> tanpa beban gaji <em>developer</em> tambahan.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">PD-02</span></td>
+                <td><strong>API, AI Model Credits &amp; Sandbox</strong> <em>(Estimasi)</em><br />Kuota API fitur otomasi/AI CRM, sandbox notifikasi WA, serta uji integrasi Payment Gateway (setup Rp0).</td>
+                <td class="num">Rp250.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp1.500.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Menghadirkan diferensiasi fitur bernilai bagi paket <code>Pro</code> dengan <em>hard cap</em> ketat.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">PD-03</span></td>
+                <td><strong>UI/UX Design System &amp; Prototyping</strong> <em>(Estimasi)</em><br />Lisensi alat desain (setara Figma Pro) &amp; aset komponen untuk optimasi <em>onboarding</em> &amp; dashboard.</td>
+                <td class="num">Rp250.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp1.500.000</strong></td>
+                <td><span class="badge badge-medium">Medium</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Menjaga kualitas UX modern agar konversi dan retensi pengguna <em>trial</em> meningkat.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">PD-04</span></td>
+                <td><strong>Independent QA, Security Audit &amp; Bug Pool</strong> <em>(Estimasi)</em><br />Pengujian lintas perangkat, audit OWASP/isolasi tenant, dan insentif pelaporan bug pilot.</td>
+                <td class="num">Rp700.000</td>
+                <td class="num">2 siklus</td>
+                <td class="num"><strong>Rp1.400.000</strong></td>
+                <td><span class="badge badge-critical">Critical</span></td>
+                <td>B2 &amp; B4<br />(One-Time)</td>
+                <td>Mencegah kebocoran data atau <em>downtime</em> kritis saat peluncuran komersial B2B.</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td colspan="4">Subtotal Product Development</td>
+                <td class="num">Rp6.500.000</td>
+                <td colspan="3">21,67% dari total pendanaan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.2 Infrastructure -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #026aa2"></span>3.2 Infrastructure &amp; Security</h3>
+          <span class="cat-amount">Rp4.800.000 (16,00%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">INF-01</span></td>
+                <td><strong>Production Cloud VPS + Automated Backup</strong> <em>(Estimasi)</em><br />Server aplikasi produksi &amp; staging (regional SG/ID, 4–8 GB RAM) + snapshot backup berkala.</td>
+                <td class="num">Rp350.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp2.100.000</strong></td>
+                <td><span class="badge badge-critical">Critical</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Menjamin latensi rendah bagi klien Indonesia serta pemulihan cepat pasca insiden.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">INF-02</span></td>
+                <td><strong>Managed DB — MongoDB Replica Set</strong> <em>(Estimasi)</em><br />Database MongoDB dengan Replica Set (wajib untuk transaksi ACID BizzLab) &amp; backup harian.</td>
+                <td class="num">Rp250.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp1.500.000</strong></td>
+                <td><span class="badge badge-critical">Critical</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Menjaga integritas data transaksi dan isolasi multi-tenant pada beban produksi.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">INF-03</span></td>
+                <td><strong>Domain Resmi (.com &amp; .id) &amp; WAF/SSL</strong> <em>(Estimasi)</em><br />Registrasi paket domain utama produk &amp; entitas + konfigurasi Cloudflare CDN/WAF/SSL.</td>
+                <td class="num">Rp450.000</td>
+                <td class="num">1 paket</td>
+                <td class="num"><strong>Rp450.000</strong></td>
+                <td><span class="badge badge-critical">Critical</span></td>
+                <td>B1<br />(Tahunan)</td>
+                <td>Identitas digital terpercaya untuk transaksi B2B dan proteksi keamanan jaringan dasar.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">INF-04</span></td>
+                <td><strong>Transactional Email, R2 Storage &amp; Monitoring</strong> <em>(Estimasi)</em><br />Email sistem (Resend), encrypted object storage (Cloudflare R2/S3), dan uptime/error alert.</td>
+                <td class="num">Rp125.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp750.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Memastikan <em>deliverability</em> email verifikasi tinggi, file terenkripsi aman, dan deteksi dini error.</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td colspan="4">Subtotal Infrastructure &amp; Security</td>
+                <td class="num">Rp4.800.000</td>
+                <td colspan="3">16,00% dari total pendanaan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.3 Marketing -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #4132cd"></span>3.3 Marketing &amp; Customer Acquisition</h3>
+          <span class="cat-amount">Rp7.800.000 (26,00%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">MKT-01</span></td>
+                <td><strong>Performance Digital Ads — Meta &amp; Google</strong> <em>(Estimasi, Stage-Gated)</em><br />Akuisisi prospek B2B/UMKM terukur (B3 Rp800rb, B4 Rp1jt, B5 Rp1,3jt, B6 Rp1,3jt).</td>
+                <td class="num">Rp1.100.000<br /><span style="font-size: 10.5px; color: var(--muted)">(rata-rata)</span></td>
+                <td class="num">4 bln</td>
+                <td class="num"><strong>Rp4.400.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B3–B6<br />(Variable)</td>
+                <td>Mengukur <em>willingness-to-pay</em>, CPL, dan CAC aktual sebelum skala lebih besar.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">MKT-02</span></td>
+                <td><strong>Content Production &amp; Product Demo Assets</strong> <em>(Estimasi)</em><br />Video <em>walkthrough</em> BizzLab CRM, konten edukasi sales UMKM (IG/LinkedIn/TikTok), &amp; <em>case study</em>.</td>
+                <td class="num">Rp450.000</td>
+                <td class="num">4 bln</td>
+                <td class="num"><strong>Rp1.800.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B2–B5<br />(Recurring)</td>
+                <td>Membangun kanal akuisisi organik jangka panjang dan aset pendukung konversi demo.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">MKT-03</span></td>
+                <td><strong>GTM Launch Campaign, Webinar &amp; Komunitas</strong> <em>(Estimasi)</em><br />Aktivasi <em>soft launch</em> (B3) &amp; <em>public push</em> (B5): webinar demo UMKM &amp; kolaborasi komunitas lokal.</td>
+                <td class="num">Rp500.000</td>
+                <td class="num">2 gel.</td>
+                <td class="num"><strong>Rp1.000.000</strong></td>
+                <td><span class="badge badge-medium">Medium</span></td>
+                <td>B3 &amp; B5<br />(One-Time)</td>
+                <td>Demo interaktif langsung mempercepat edukasi &amp; kepercayaan pemilik bisnis lokal.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">MKT-04</span></td>
+                <td><strong>Marketing Analytics, SEO &amp; Lead Nurturing</strong> <em>(Estimasi)</em><br />Tools pelacakan konversi <em>landing page</em>, riset SEO, dan <em>email nurturing</em> pengguna <code>Free</code> ke <code>Pro</code>.</td>
+                <td class="num">Rp150.000</td>
+                <td class="num">4 bln</td>
+                <td class="num"><strong>Rp600.000</strong></td>
+                <td><span class="badge badge-medium">Medium</span></td>
+                <td>B3–B6<br />(Recurring)</td>
+                <td>Memastikan setiap rupiah iklan terlacak hingga aktivasi akun dan konversi berbayar.</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td colspan="4">Subtotal Marketing &amp; Customer Acquisition</td>
+                <td class="num">Rp7.800.000</td>
+                <td colspan="3">26,00% dari total pendanaan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.4 Branding -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #d97706"></span>3.4 Branding &amp; Sales Collateral</h3>
+          <span class="cat-amount">Rp2.700.000 (9,00%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">BRD-01</span></td>
+                <td><strong>Company Profile, Sales Deck &amp; Investor Pitch Deck</strong> <em>(Estimasi)</em><br />Desain profesional dokumen profil perusahaan, materi presentasi B2B, dan dek investor.</td>
+                <td class="num">Rp1.200.000</td>
+                <td class="num">1 paket</td>
+                <td class="num"><strong>Rp1.200.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B1–B2<br />(One-Time)</td>
+                <td>Meningkatkan kredibilitas saat <em>pitching</em> ke klien menengah, mitra, maupun investor lanjutan.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">BRD-02</span></td>
+                <td><strong>Brand Identity Kit &amp; Visual Guidelines</strong> <em>(Estimasi)</em><br />Standarisasi panduan merek, variasi logo, template sosial media, proposal, &amp; kop surat.</td>
+                <td class="num">Rp750.000</td>
+                <td class="num">1 paket</td>
+                <td class="num"><strong>Rp750.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B1<br />(One-Time)</td>
+                <td>Menjaga tampilan <em>Modern SaaS</em> yang seragam di seluruh lini produk BizzLab.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">BRD-03</span></td>
+                <td><strong>Landing Page Copywriting &amp; Product Mockups</strong> <em>(Estimasi)</em><br />Copywriting berorientasi konversi untuk situs produk, mockup UI high-res, &amp; lisensi visual.</td>
+                <td class="num">Rp750.000</td>
+                <td class="num">1 paket</td>
+                <td class="num"><strong>Rp750.000</strong></td>
+                <td><span class="badge badge-medium">Medium</span></td>
+                <td>B2<br />(One-Time)</td>
+                <td>Memaksimalkan rasio konversi trafik iklan dan organik menjadi pendaftar <em>trial</em>.</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td colspan="4">Subtotal Branding &amp; Sales Collateral</td>
+                <td class="num">Rp2.700.000</td>
+                <td colspan="3">9,00% dari total pendanaan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.5 Legal & Compliance -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #0e9384"></span>3.5 Legal &amp; Compliance</h3>
+          <span class="cat-amount">Rp3.300.000 (11,00%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">LEG-01</span></td>
+                <td><strong>Pendirian PT Perorangan + NIB &amp; NPWP Badan</strong> <em>(Estimasi)</em><br />Legalitas badan hukum via AHU Kemenkumham, OSS RBA NIB, NPWP Badan, &amp; syarat giro bisnis.</td>
+                <td class="num">Rp1.000.000</td>
+                <td class="num">1 paket</td>
+                <td class="num"><strong>Rp1.000.000</strong></td>
+                <td><span class="badge badge-critical">Critical</span></td>
+                <td>B1<br />(One-Time)</td>
+                <td>Prasyarat wajib kontrak B2B, pendaftaran Payment Gateway resmi, dan rekening perusahaan terpisah.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">LEG-02</span></td>
+                <td><strong>Pendaftaran Merek "BizzLab" (DJKI — Skema UMK)</strong> <em>(Estimasi)</em><br />Pengajuan perlindungan merek SaaS (1 kelas prioritas: Kelas 9/42) dengan tarif PNBP UMK.</td>
+                <td class="num">Rp1.100.000</td>
+                <td class="num">1 kelas</td>
+                <td class="num"><strong>Rp1.100.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B2<br />(One-Time)</td>
+                <td>Mengamankan hak kekayaan intelektual sebelum kampanye pemasaran publik berjalan.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">LEG-03</span></td>
+                <td><strong>Dokumen Legal SaaS: ToS, Privacy Policy (UU PDP) &amp; SLA</strong> <em>(Estimasi)</em><br />Drafting/review ketentuan layanan, kebijakan privasi selaras UU No. 27/2022, &amp; template kontrak.</td>
+                <td class="num">Rp1.200.000</td>
+                <td class="num">1 paket</td>
+                <td class="num"><strong>Rp1.200.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B2<br />(One-Time)</td>
+                <td>Mitigasi risiko kepatuhan data pelanggan (CRM/PII) dan meningkatkan kepercayaan klien B2B.</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td colspan="4">Subtotal Legal &amp; Compliance</td>
+                <td class="num">Rp3.300.000</td>
+                <td colspan="3">11,00% dari total pendanaan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.6 Business Operations -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #64748b"></span>3.6 Business Operations</h3>
+          <span class="cat-amount">Rp1.900.000 (6,33%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">OPS-01</span></td>
+                <td><strong>Business Email &amp; Collaboration Workspace</strong> <em>(Estimasi)</em><br />Email bisnis resmi (<code>@bizzlab...</code>), cloud drive dokumen perusahaan, &amp; kalender demo klien.</td>
+                <td class="num">Rp150.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp900.000</strong></td>
+                <td><span class="badge badge-high">High</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Menjaga profesionalisme komunikasi B2B, penagihan, dan arsip operasional terpusat.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">OPS-02</span></td>
+                <td><strong>Komunikasi Bisnis &amp; Nomor WA Customer Support</strong> <em>(Estimasi)</em><br />Nomor &amp; paket data khusus WhatsApp Business operasional/onboarding (terpisah dari nomor pribadi).</td>
+                <td class="num">Rp100.000</td>
+                <td class="num">6 bln</td>
+                <td class="num"><strong>Rp600.000</strong></td>
+                <td><span class="badge badge-medium">Medium</span></td>
+                <td>B1–B6<br />(Recurring)</td>
+                <td>Memastikan riwayat komunikasi &amp; layanan klien menjadi aset perusahaan yang terkelola.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">OPS-03</span></td>
+                <td><strong>Administrasi Keuangan, e-Materai, Giro &amp; Pembukuan</strong> <em>(Estimasi)</em><br />Pengadaan e-Materai kontrak/invoice, biaya admin giro, cetak terbatas, &amp; alat pembukuan.</td>
+                <td class="num">Rp200.000</td>
+                <td class="num">2 kuartal</td>
+                <td class="num"><strong>Rp400.000</strong></td>
+                <td><span class="badge badge-medium">Medium</span></td>
+                <td>B1 &amp; B4<br />(Kuartalan)</td>
+                <td>Menjamin ketertiban dokumen hukum-fiskal dan kesiapan audit pelaporan investor bulanan.</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td colspan="4">Subtotal Business Operations</td>
+                <td class="num">Rp1.900.000</td>
+                <td colspan="3">6,33% dari total pendanaan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.7 Contingency -->
+        <div class="cat-head">
+          <h3><span class="cat-dot" style="background: #067647"></span>3.7 Contingency (Dana Cadangan Strategis)</h3>
+          <span class="cat-amount">Rp3.000.000 (10,00%)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Item &amp; Deskripsi Tujuan</th>
+                <th class="num">Est. Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Prioritas</th>
+                <th>Periode</th>
+                <th>Justifikasi Bisnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-id">CTG-01</span></td>
+                <td><strong>Technical, Scaling &amp; Currency Buffer</strong> <em>(Reserve)</em><br />Cadangan lonjakan beban cloud/database/API bila trafik melampaui rencana atau fluktuasi kurs USD.</td>
+                <td class="num">Rp1.500.000</td>
+                <td class="num">1 pool</td>
+                <td class="num"><strong>Rp1.500.000</strong></td>
+                <td><span class="badge badge-reserve">Critical Reserve</span></td>
+                <td>B1–B6<br />(On-Trigger)</td>
+                <td>Menjaga keandalan layanan produksi tanpa mengganggu arus kas operasional rutin.</td>
+              </tr>
+              <tr>
+                <td><span class="code-id">CTG-02</span></td>
+                <td><strong>Strategic Flexibility &amp; Runway Reserve</strong> <em>(Reserve)</em><br />Cadangan penyesuaian badan hukum (opsi CV/PT bila >1 pendiri), kanal ROI tinggi, atau runway B7+.</td>
+                <td class="num">Rp1.500.000</td>
+                <td class="num">1 pool</td>
+                <td class="num"><strong>Rp1.500.000</strong></td>
+                <td><span class="badge badge-reserve">High Reserve</span></td>
+                <td>B1–B6<br />(On-Trigger)</td>
+                <td>Memberi fleksibilitas adaptif berbasis data tanpa harus menggalang dana darurat.</td>
+              </tr>
+              <tr class="grandtotal-row">
+                <td colspan="4">GRAND TOTAL ANGGARAN PENGGUNAAN DANA (7 KATEGORI &bull; 23 ITEM)</td>
+                <td class="num">Rp30.000.000</td>
+                <td colspan="3">100,00% &bull; Terverifikasi Presisi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 4: ALLOCATION VISUALIZATION -->
+      <section class="card page-break" id="sec-4">
+        <div class="section-header">
+          <h2><span class="section-num">4</span>Allocation Visualization</h2>
+          <span class="section-tag">Grafik Distribusi Modal</span>
+        </div>
+
+        <div class="viz-grid">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Diagram Donat Alokasi Anggaran Rp30 Juta">
+              <g transform="rotate(-90 110 110)">
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#e4e7ee" stroke-width="28" />
+                <!-- Marketing 26.00% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#4132CD" stroke-width="28" stroke-dasharray="127.42 362.67" stroke-dashoffset="0" />
+                <!-- Product Dev 21.67% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#6938EF" stroke-width="28" stroke-dasharray="106.19 383.90" stroke-dashoffset="-127.42" />
+                <!-- Infrastructure 16.00% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#026AA2" stroke-width="28" stroke-dasharray="78.41 411.67" stroke-dashoffset="-233.61" />
+                <!-- Legal 11.00% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#0E9384" stroke-width="28" stroke-dasharray="53.91 436.18" stroke-dashoffset="-312.02" />
+                <!-- Contingency 10.00% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#067647" stroke-width="28" stroke-dasharray="49.01 441.08" stroke-dashoffset="-365.93" />
+                <!-- Branding 9.00% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#D97706" stroke-width="28" stroke-dasharray="44.11 445.98" stroke-dashoffset="-414.94" />
+                <!-- Operations 6.33% -->
+                <circle cx="110" cy="110" r="78" fill="none" stroke="#64748B" stroke-width="28" stroke-dasharray="31.04 459.05" stroke-dashoffset="-459.05" />
+              </g>
+              <text x="110" y="102" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#5b6478">TOTAL DANA</text>
+              <text x="110" y="123" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="19" font-weight="800" fill="#141a2a">Rp30,0 Jt</text>
+              <text x="110" y="139" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4132cd">7 Kategori</text>
+            </svg>
+          </div>
+
+          <div class="bar-list">
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #4132cd"></span>Marketing &amp; Customer Acquisition</span>
+                <span class="bar-val">Rp7.800.000 &bull; 26,00%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 26%; background: #4132cd"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #6938ef"></span>Product Development</span>
+                <span class="bar-val">Rp6.500.000 &bull; 21,67%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 21.67%; background: #6938ef"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #026aa2"></span>Infrastructure &amp; Security</span>
+                <span class="bar-val">Rp4.800.000 &bull; 16,00%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 16%; background: #026aa2"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #0e9384"></span>Legal &amp; Compliance</span>
+                <span class="bar-val">Rp3.300.000 &bull; 11,00%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 11%; background: #0e9384"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #067647"></span>Contingency Reserve</span>
+                <span class="bar-val">Rp3.000.000 &bull; 10,00%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 10%; background: #067647"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #d97706"></span>Branding &amp; Sales Collateral</span>
+                <span class="bar-val">Rp2.700.000 &bull; 9,00%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 9%; background: #d97706"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span class="bar-name"><span class="cat-dot" style="background: #64748b"></span>Business Operations</span>
+                <span class="bar-val">Rp1.900.000 &bull; 6,33%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 6.33%; background: #64748b"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Keseimbangan Strategis:</strong> <strong>37,67%</strong> membangun keandalan produk &amp; infrastruktur
+          (<em>Product + Infra</em>), <strong>35,00%</strong> mendorong traksi &amp; kredibilitas pasar (<em>Marketing +
+          Branding</em>), serta <strong>27,33%</strong> mengamankan legalitas, operasional bersih, dan dana cadangan
+          (<em>Legal + Ops + Contingency</em>).
+        </div>
+      </section>
+
+      <!-- SECTION 5: SIX-MONTH FINANCIAL PROJECTION -->
+      <section class="card page-break" id="sec-5">
+        <div class="section-header">
+          <h2><span class="section-num">5</span>Six-Month Financial Projection</h2>
+          <span class="section-tag">Cash Flow, Burn Rate &amp; Skenario Hemat</span>
+        </div>
+
+        <!-- SVG Combo Chart -->
+        <div class="chart-box">
+          <div class="chart-title">Visualisasi Arus Kas 6 Bulan: Outflow Bulanan vs Saldo Kas Akhir (Juta Rupiah)</div>
+          <div class="chart-sub">
+            Perbandingan Saldo Kas pada <strong>Zero-Revenue Stress Test</strong> (baseline penganggaran) dan
+            <strong>Simulasi Base Target</strong> (asumsi 2→20 klien <code>Pro</code> @Rp199rb/bln net PG 2%).
+          </div>
+          <svg viewBox="0 0 760 310" width="100%" role="img" aria-label="Grafik Proyeksi Arus Kas 6 Bulan BizzLab">
+            <!-- Horizontal Gridlines -->
+            <g stroke="#dce1ec" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="64" y1="32" x2="732" y2="32" />
+              <line x1="64" y1="69.3" x2="732" y2="69.3" />
+              <line x1="64" y1="106.7" x2="732" y2="106.7" />
+              <line x1="64" y1="144" x2="732" y2="144" />
+              <line x1="64" y1="181.3" x2="732" y2="181.3" />
+              <line x1="64" y1="218.7" x2="732" y2="218.7" />
+            </g>
+            <line x1="64" y1="256" x2="732" y2="256" stroke="#94a3b8" stroke-width="1.2" />
+
+            <!-- Y Axis Labels -->
+            <g font-family="Inter, sans-serif" font-size="11" fill="#5b6478" text-anchor="end">
+              <text x="56" y="36">30 Jt</text>
+              <text x="56" y="73.3">25 Jt</text>
+              <text x="56" y="110.7">20 Jt</text>
+              <text x="56" y="148">15 Jt</text>
+              <text x="56" y="185.3">10 Jt</text>
+              <text x="56" y="222.7">5 Jt</text>
+              <text x="56" y="260">0</text>
+            </g>
+
+            <!-- Monthly Outflow Bars -->
+            <g fill="#c7cdf8" stroke="#4132cd" stroke-width="1">
+              <rect x="99" y="220" width="44" height="36" rx="5" />
+              <rect x="209" y="206.5" width="44" height="49.5" rx="5" />
+              <rect x="319" y="228.2" width="44" height="27.8" rx="5" />
+              <rect x="429" y="223.7" width="44" height="32.3" rx="5" />
+              <rect x="539" y="224.5" width="44" height="31.5" rx="5" />
+              <rect x="649" y="231.5" width="44" height="24.5" rx="5" />
+            </g>
+
+            <!-- Bar Labels -->
+            <g font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#3124a8" text-anchor="middle">
+              <text x="121" y="214">4,83</text>
+              <text x="231" y="200">6,63</text>
+              <text x="341" y="222">3,73</text>
+              <text x="451" y="217">4,33</text>
+              <text x="561" y="218">4,23</text>
+              <text x="665" y="225">3,28</text>
+            </g>
+
+            <!-- Line: Base Target Ending Cash (Green dashed) -->
+            <polyline
+              fill="none"
+              stroke="#067647"
+              stroke-width="2.5"
+              stroke-dasharray="6 4"
+              points="123,68 233,117.5 343,142.4 453,166 563,180 673,175.4"
+            />
+            <!-- Line: Zero-Revenue Ending Cash (Indigo solid) -->
+            <polyline
+              fill="none"
+              stroke="#4132cd"
+              stroke-width="2.8"
+              points="123,68 233,117.5 343,145.3 453,177.6 563,209.1 673,233.6"
+            />
+
+            <!-- Base Target Dots & Labels -->
+            <g fill="#067647">
+              <circle cx="343" cy="142.4" r="4" />
+              <circle cx="453" cy="166" r="4" />
+              <circle cx="563" cy="180" r="4" />
+              <circle cx="673" cy="175.4" r="4.5" />
+            </g>
+            <g font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle">
+              <text x="343" y="133">15,22</text>
+              <text x="453" y="156">12,06</text>
+              <text x="563" y="170">10,18</text>
+              <text x="673" y="165">10,80 Jt</text>
+            </g>
+
+            <!-- Zero-Rev Dots & Labels -->
+            <g fill="#4132cd" stroke="#fff" stroke-width="1.5">
+              <circle cx="123" cy="68" r="4.5" />
+              <circle cx="233" cy="117.5" r="4.5" />
+              <circle cx="343" cy="145.3" r="4.5" />
+              <circle cx="453" cy="177.6" r="4.5" />
+              <circle cx="563" cy="209.1" r="4.5" />
+              <circle cx="673" cy="233.6" r="4.5" />
+            </g>
+            <g font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#141a2a" text-anchor="middle">
+              <text x="123" y="57">25,18 Jt</text>
+              <text x="233" y="107">18,55 Jt</text>
+              <text x="343" y="161">14,83</text>
+              <text x="453" y="193">10,50</text>
+              <text x="563" y="200">6,28</text>
+              <text x="706" y="238" text-anchor="start">3,00 Jt</text>
+            </g>
+
+            <!-- X Axis Labels -->
+            <g font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#141a2a" text-anchor="middle">
+              <text x="123" y="276">Bulan 1</text>
+              <text x="233" y="276">Bulan 2</text>
+              <text x="343" y="276">Bulan 3</text>
+              <text x="453" y="276">Bulan 4</text>
+              <text x="563" y="276">Bulan 5</text>
+              <text x="673" y="276">Bulan 6</text>
+            </g>
+
+            <!-- Legend -->
+            <g font-family="Inter, sans-serif" font-size="11" fill="#475467">
+              <rect x="118" y="292" width="12" height="10" rx="2" fill="#c7cdf8" stroke="#4132cd" />
+              <text x="136" y="301">Outflow Bulanan</text>
+              <line x1="256" y1="297" x2="278" y2="297" stroke="#4132cd" stroke-width="2.8" />
+              <text x="285" y="301">Saldo Kas (Zero-Revenue Baseline)</text>
+              <line x1="490" y1="297" x2="512" y2="297" stroke="#067647" stroke-width="2.5" stroke-dasharray="5 3" />
+              <text x="519" y="301">Saldo Kas (Simulasi Base Target)</text>
+            </g>
+          </svg>
+        </div>
+
+        <h3>5.1 Matriks Cash Flow Bulanan (Zero-Revenue Baseline)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori Pengeluaran</th>
+                <th class="num">Bulan 1</th>
+                <th class="num">Bulan 2</th>
+                <th class="num">Bulan 3</th>
+                <th class="num">Bulan 4</th>
+                <th class="num">Bulan 5</th>
+                <th class="num">Bulan 6</th>
+                <th class="num">Total 6 Bln</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Product Development</td>
+                <td class="num">Rp850.000</td>
+                <td class="num">Rp1.550.000</td>
+                <td class="num">Rp850.000</td>
+                <td class="num">Rp1.550.000</td>
+                <td class="num">Rp850.000</td>
+                <td class="num">Rp850.000</td>
+                <td class="num"><strong>Rp6.500.000</strong></td>
+              </tr>
+              <tr>
+                <td>Infrastructure &amp; Security</td>
+                <td class="num">Rp1.175.000</td>
+                <td class="num">Rp725.000</td>
+                <td class="num">Rp725.000</td>
+                <td class="num">Rp725.000</td>
+                <td class="num">Rp725.000</td>
+                <td class="num">Rp725.000</td>
+                <td class="num"><strong>Rp4.800.000</strong></td>
+              </tr>
+              <tr>
+                <td>Marketing &amp; Acquisition</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp450.000</td>
+                <td class="num">Rp1.900.000</td>
+                <td class="num">Rp1.600.000</td>
+                <td class="num">Rp2.400.000</td>
+                <td class="num">Rp1.450.000</td>
+                <td class="num"><strong>Rp7.800.000</strong></td>
+              </tr>
+              <tr>
+                <td>Branding &amp; Collateral</td>
+                <td class="num">Rp1.350.000</td>
+                <td class="num">Rp1.350.000</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num"><strong>Rp2.700.000</strong></td>
+              </tr>
+              <tr>
+                <td>Legal &amp; Compliance</td>
+                <td class="num">Rp1.000.000</td>
+                <td class="num">Rp2.300.000</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num"><strong>Rp3.300.000</strong></td>
+              </tr>
+              <tr>
+                <td>Business Operations</td>
+                <td class="num">Rp450.000</td>
+                <td class="num">Rp250.000</td>
+                <td class="num">Rp250.000</td>
+                <td class="num">Rp450.000</td>
+                <td class="num">Rp250.000</td>
+                <td class="num">Rp250.000</td>
+                <td class="num"><strong>Rp1.900.000</strong></td>
+              </tr>
+              <tr>
+                <td>Contingency <em>(Reserve)</em></td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num"><strong>Rp0</strong></td>
+              </tr>
+              <tr class="subtotal-row">
+                <td>Total Outflow Bulanan</td>
+                <td class="num">Rp4.825.000</td>
+                <td class="num">Rp6.625.000</td>
+                <td class="num">Rp3.725.000</td>
+                <td class="num">Rp4.325.000</td>
+                <td class="num">Rp4.225.000</td>
+                <td class="num">Rp3.275.000</td>
+                <td class="num">Rp27.000.000</td>
+              </tr>
+              <tr class="grandtotal-row">
+                <td>Saldo Kas Akhir (Zero-Rev)</td>
+                <td class="num">Rp25.175.000</td>
+                <td class="num">Rp18.550.000</td>
+                <td class="num">Rp14.825.000</td>
+                <td class="num">Rp10.500.000</td>
+                <td class="num">Rp6.275.000</td>
+                <td class="num">Rp3.000.000</td>
+                <td class="num">Rp3.000.000 Utuh</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5.2 Simulasi Sensitivitas Pendapatan <em>(Asumsi — Bukan Komitmen)</em></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Skenario Simulasi</th>
+                <th>Paying Workspaces (B3→B6)</th>
+                <th class="num">Gross Rev (6 Bln)</th>
+                <th class="num">Net Rev (~2% PG)</th>
+                <th class="num">MRR Kotor B6</th>
+                <th class="num">Saldo Kas Akhir B6</th>
+                <th>Dampak Runway</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Zero-Revenue Stress Test</strong></td>
+                <td>0 → 0 → 0 → 0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num">Rp0</td>
+                <td class="num"><strong>Rp3.000.000</strong></td>
+                <td>6,0 bln + 1,6 bln <em>maintenance buffer</em></td>
+              </tr>
+              <tr>
+                <td><strong>Konservatif (Validasi Min.)</strong></td>
+                <td>0 → 3 → 6 → 10</td>
+                <td class="num">Rp3.781.000</td>
+                <td class="num">Rp3.705.380</td>
+                <td class="num">Rp1.990.000</td>
+                <td class="num"><strong>Rp6.705.380</strong></td>
+                <td>MRR B6 tutup <strong>100% Fixed Core Burn</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Base Target (Konversi Normal)</strong></td>
+                <td>2 → 6 → 12 → 20</td>
+                <td class="num">Rp7.960.000</td>
+                <td class="num">Rp7.800.800</td>
+                <td class="num">Rp3.980.000</td>
+                <td class="num"><strong>Rp10.800.800</strong></td>
+                <td><strong>Cash flow B6 positif (+Rp625.400)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5.3 Skenario Penghematan Jika Dana Terbatas (Lean / Austerity Mode)</h3>
+        <div class="callout success">
+          <strong>Protokol Efisiensi Darurat:</strong> Jika pendanaan dicairkan bertahap atau validasi pasar perlu waktu
+          ekstra, penundaan item non-kritis (Figma Pro, DJKI sementara, QA ke 1 siklus, right-sizing VPS, iklan lebih
+          ketat Rp2 jt, dan konten/deck <em>in-house</em>) memangkas belanja 6 bulan sebesar
+          <strong>Rp11.350.000 (-42,04%)</strong> menjadi <strong>Rp15.650.000</strong>. Pada <em>Lean Core Burn</em>
+          <strong>Rp1.250.000/bulan</strong>, total dana Rp30.000.000 mampu memperpanjang <em>runway</em> hingga
+          <strong>~17,5 bulan</strong> (atau tetap berjalan 6 bulan penuh dengan modal awal Rp18–20 juta).
+        </div>
+      </section>
+
+      <!-- SECTION 6: IMPLEMENTATION TIMELINE -->
+      <section class="card" id="sec-6">
+        <div class="section-header">
+          <h2><span class="section-num">6</span>Implementation Timeline</h2>
+          <span class="section-tag">Peta Jalan Eksekusi 6 Bulan</span>
+        </div>
+
+        <div class="phase-grid">
+          <div class="phase-card">
+            <div class="phase-badge">Fase 1 &bull; Bulan 1–2</div>
+            <div class="phase-title">Foundation &amp; Readiness</div>
+            <ul>
+              <li>VPS production, MongoDB Replica Set, domain <code>.com/.id</code> &amp; Cloudflare WAF aktif.</li>
+              <li>Pendirian PT Perorangan (NIB/NPWP), rekening giro, filing merek DJKI &amp; dokumen UU PDP.</li>
+              <li>Brand kit, Company Profile, Pitch Deck, &amp; Landing Page komersial rampung.</li>
+              <li>QA &amp; Security Audit Siklus 1 + <em>onboarding</em> 10–15 <em>pilot workspaces</em>.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="phase-badge">Fase 2 &bull; Bulan 3–4</div>
+            <div class="phase-title">Soft Launch &amp; Validation</div>
+            <ul>
+              <li><strong>Soft Launch BizzLab CRM</strong> dengan aktivasi Payment Gateway (Midtrans/Xendit).</li>
+              <li>Iklan digital tahap uji (B3 Rp800rb → B4 Rp1,0jt) &amp; Webinar Demo UMKM #1.</li>
+              <li>Evaluasi <em>Mid-Point Gate</em> akhir B3 untuk verifikasi CPL &amp; aktivasi trial.</li>
+              <li>QA &amp; Security Hardening Siklus 2 dari <em>feedback</em> produksi &amp; 2–3 <em>case study</em>.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="phase-badge">Fase 3 &bull; Bulan 5–6</div>
+            <div class="phase-title">Traction &amp; Monetization</div>
+            <ul>
+              <li><strong>Public Launch Push #2</strong> &amp; kolaborasi komunitas bisnis/UMKM lokal.</li>
+              <li>Alokasi iklan fokus pada kanal berkinerja terbaik (B5–B6 Rp1,3jt/bln).</li>
+              <li>Konversi berbayar <code>Free</code> → <code>Pro</code> (target 10–20 <em>paying workspaces</em>).</li>
+              <li>Audit laporan keuangan 6 bulan &amp; perumusan strategi pertumbuhan Fase 2.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: EXPECTED BUSINESS OUTCOMES -->
+      <section class="card page-break" id="sec-7">
+        <div class="section-header">
+          <h2><span class="section-num">7</span>Expected Business Outcomes &amp; Milestones</h2>
+          <span class="section-tag">Komitmen vs Target vs Asumsi</span>
+        </div>
+
+        <div class="tri-grid">
+          <div class="tri-card commit">
+            <h4><span class="badge badge-commit">Komitmen</span> &nbsp;Tanggung Jawab Penuh</h4>
+            <p>
+              Legalitas PT Perorangan + UU PDP, infrastruktur produksi ber-backup, 2 siklus QA/Security, pelaporan
+              bulanan tepat waktu, Rp0 biaya pribadi, dan cadangan Rp3 jt <em>on-trigger</em>.
+            </p>
+          </div>
+          <div class="tri-card target">
+            <h4><span class="badge badge-target">Target</span> &nbsp;Sasaran Kinerja 6 Bln</h4>
+            <p>
+              150–300 <em>qualified leads</em>, 30–50 <em>active workspaces</em>, 10–20 <em>paying customers</em> di
+              Bulan 6, dan MRR kotor Rp1,99 jt–Rp3,98 jt/bulan.
+            </p>
+          </div>
+          <div class="tri-card assume">
+            <h4><span class="badge badge-assume">Asumsi</span> &nbsp;Diuji di Lapangan</h4>
+            <p>
+              Harga paket <code>Pro</code> Rp199.000/bln, CPL UMKM Rp15.000–Rp30.000, rasio <em>lead-to-trial</em>
+              20%–30%, dan <em>trial-to-paid</em> 15%–25% (divalidasi di Bulan 3–4).
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alokasi Dana</th>
+                <th class="num">Nominal</th>
+                <th>Outcome Bisnis Terukur</th>
+                <th>KPI Bulan 6</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Product Development</td>
+                <td class="num">Rp6.500.000</td>
+                <td>BizzLab CRM <em>production-ready</em>, billing <code>Free/Pro</code>, lolos 2 siklus QA/Security</td>
+                <td>0 isu <em>critical/high</em>; siap komersial di akhir B2</td>
+                <td><span class="badge badge-commit">Komitmen</span></td>
+              </tr>
+              <tr>
+                <td>Infrastructure &amp; Security</td>
+                <td class="num">Rp4.800.000</td>
+                <td>VPS produksi + MongoDB Replica Set + backup harian + WAF + monitoring</td>
+                <td>Target <em>uptime</em> &ge; 99,5%; backup teruji rutin</td>
+                <td><span class="badge badge-commit">Komitmen</span></td>
+              </tr>
+              <tr>
+                <td>Legal &amp; Branding</td>
+                <td class="num">Rp6.000.000</td>
+                <td>PT Perorangan, giro bisnis, filing DJKI, ToS/UU PDP, Pitch/Sales Deck &amp; Landing Page</td>
+                <td>100% syarat B2B &amp; Payment Gateway aktif di B2</td>
+                <td><span class="badge badge-commit">Komitmen</span></td>
+              </tr>
+              <tr>
+                <td>Marketing &amp; Acquisition</td>
+                <td class="num">Rp7.800.000</td>
+                <td>Corong akuisisi tervalidasi (ads <em>stage-gated</em>, konten edukasi, webinar demo)</td>
+                <td>150–300 leads &bull; 30–50 active &bull; 10–20 paying</td>
+                <td><span class="badge badge-target">Target</span></td>
+              </tr>
+              <tr>
+                <td>Business Ops &amp; Reserve</td>
+                <td class="num">Rp4.900.000</td>
+                <td>Operasional korporat terpisah, laporan bulanan <em>receipt-backed</em>, &amp; proteksi kas</td>
+                <td>6 laporan tepat waktu; &ge;70%–100% cadangan utuh</td>
+                <td><span class="badge badge-commit">Komitmen</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 8: RISK & CONTINGENCY -->
+      <section class="card" id="sec-8">
+        <div class="section-header">
+          <h2><span class="section-num">8</span>Risk &amp; Contingency Planning</h2>
+          <span class="section-tag">Mitigasi &amp; Tata Kelola Cadangan</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Risiko Utama</th>
+                <th>Prob. / Dampak</th>
+                <th>Mitigasi Preventif</th>
+                <th>Rencana Kontingensi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CAC / Biaya Iklan Melampaui Asumsi</strong></td>
+                <td>Tinggi / Tinggi</td>
+                <td>Iklan <em>stage-gated</em> mulai B3 (Rp800rb dulu) setelah <em>landing page</em> &amp; <em>onboarding</em> siap.</td>
+                <td>Hentikan iklan boros dalam 14 hari; geser ke komunitas/penjualan langsung; tahan sisa MKT-01.</td>
+              </tr>
+              <tr>
+                <td><strong>Konversi Free ke Pro Lebih Lambat</strong></td>
+                <td>Sedang / Tinggi</td>
+                <td><em>Assisted onboarding</em> untuk 20 pengguna awal &amp; wawancara <em>churn/upgrade friction</em>.</td>
+                <td>Aktifkan protokol <strong>Lean Mode</strong> pada B4 untuk memperpanjang <em>runway</em> &gt;12 bulan.</td>
+              </tr>
+              <tr>
+                <td><strong>Kurs USD &amp; Lonjakan Biaya Cloud/AI</strong></td>
+                <td>Sedang / Sedang</td>
+                <td>Terapkan <em>hard usage cap</em> pada API/AI (PD-02) &amp; manfaatkan skema harga lokal/UMK.</td>
+                <td>Serap selisih lewat <strong>CTG-01</strong> (maks. Rp1,5 jt) atau migrasi ke penyedia cloud lokal.</td>
+              </tr>
+              <tr>
+                <td><strong>Perubahan Struktur Badan Hukum (&gt;1 Pendiri)</strong></td>
+                <td>Sedang / Sedang</td>
+                <td>Mulai efisien lewat PT Perorangan (Rp1 jt) agar modal tidak habis di biaya notaris awal.</td>
+                <td>Gunakan sebagian <strong>CTG-02</strong> untuk penyesuaian konversi ke CV/PT UMK bila diperlukan.</td>
+              </tr>
+              <tr>
+                <td><strong>Insiden Keamanan / Downtime</strong></td>
+                <td>Rendah / Sangat Tinggi</td>
+                <td>Audit keamanan 2 siklus (PD-04), <em>automated daily backup</em>, dan perlindungan WAF Cloudflare.</td>
+                <td><em>Rollback</em> snapshot bersih &lt;1 jam; gunakan <strong>CTG-01</strong> bila perlu <em>scale-up</em> darurat.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warning">
+          <strong>Aturan Pencairan Contingency (Rp3.000.000):</strong> Hanya dapat dicairkan bila pemicu objektif
+          terpenuhi (lonjakan beban pengguna nyata, deviasi legal/kurs &gt;15%, atau perpanjangan runway strategis).
+          Pencairan di atas <strong>Rp500.000</strong> memerlukan catatan justifikasi tertulis &amp; persetujuan
+          investor. Sisa yang tidak terpakai di akhir Bulan 6 <strong>tetap menjadi kas perusahaan</strong>.
+        </div>
+      </section>
+
+      <!-- SECTION 9: FINANCIAL ACCOUNTABILITY -->
+      <section class="card" id="sec-9">
+        <div class="section-header">
+          <h2><span class="section-num">9</span>Financial Accountability &amp; Reporting</h2>
+          <span class="section-tag">Tata Kelola &amp; Transparansi Investor</span>
+        </div>
+
+        <div class="gov-grid">
+          <div class="gov-item">
+            <h4>Rekening Terpisah (Zero Commingling)</h4>
+            <p>100% dana Rp30.000.000 disimpan pada rekening perusahaan atas nama entitas BizzLab, terpisah penuh dari rekening pribadi founder.</p>
+          </div>
+          <div class="gov-item">
+            <h4>Rp0 Biaya Pribadi &amp; Receipt-Backed</h4>
+            <p>Seluruh transaksi wajib didukung bukti kuitansi/invoice/mutasi resmi. Tidak ada alokasi konsumtif atau pengeluaran pribadi founder.</p>
+          </div>
+          <div class="gov-item">
+            <h4>Aturan Re-Alokasi Berjenjang</h4>
+            <p>Penyesuaian antar-pos &le;10% dilaporkan pada laporan bulanan; pergeseran &gt;10% atau pencairan cadangan &gt;Rp500rb wajib persetujuan sebelumnya.</p>
+          </div>
+          <div class="gov-item">
+            <h4>Disiplin Pelaporan Berkala</h4>
+            <p><strong>Bulanan (tgl 5):</strong> Budget vs Actual, burn rate, kas akhir &amp; KPI. <strong>Akhir B3:</strong> Mid-Point Gate Review. <strong>Akhir B6:</strong> Final Accountability Report.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        &copy; BizzLab Digital &amp; Solutions &bull; Proposal Anggaran Penggunaan Dana Rp30.000.000 (Investor-Ready Edition) &bull; Seluruh estimasi harga pasar Indonesia akan direkonsiliasi terhadap realisasi aktual.
+      </footer>
+    </main>
+  </body>
+</html>
