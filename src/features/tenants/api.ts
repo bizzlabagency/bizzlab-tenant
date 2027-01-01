@@ -83,6 +83,8 @@ export interface PaymentItem {
   overpaymentHandling: 'NONE' | 'TIP' | 'CREDIT_BALANCE';
   overpaymentAmount: number;
   ledgerEntryId: string;
+  hasProof?: boolean;
+  proofMime?: string | null;
   notes: string;
 }
 
@@ -200,6 +202,7 @@ export function recordPaymentApi(
     manualAllocations?: Array<{ targetLedgerEntryId: string; amount: number }>;
     overpaymentHandling?: 'TIP' | 'CREDIT_BALANCE';
     notes?: string;
+    proofFileBase64?: string;
   },
 ) {
   return apiRequest<{ payment: PaymentItem; tenant: TenantItem }>(
@@ -359,4 +362,49 @@ export async function listAuditLogsApi(workspaceId: string, limit = 100) {
     `/workspaces/${workspaceId}/audit-logs?limit=${limit}`,
   );
   return res.auditLogs;
+}
+
+// --- Excel, Invoice PDF & Proof Downloads ---
+export function downloadTenantExcelApi(workspaceId: string, tenantId: string) {
+  return apiDownloadBlob(
+    `/workspaces/${workspaceId}/tenants/${tenantId}/export-excel`,
+  );
+}
+
+export function downloadTenantStatementPdfApi(
+  workspaceId: string,
+  tenantId: string,
+) {
+  return apiDownloadBlob(
+    `/workspaces/${workspaceId}/tenants/${tenantId}/statement.pdf`,
+  );
+}
+
+export function downloadRentalInvoicePdfApi(
+  workspaceId: string,
+  rentalId: string,
+) {
+  return apiDownloadBlob(
+    `/workspaces/${workspaceId}/rentals/${rentalId}/invoice.pdf`,
+  );
+}
+
+export function downloadPaymentReceiptPdfApi(
+  workspaceId: string,
+  paymentId: string,
+) {
+  return apiDownloadBlob(
+    `/workspaces/${workspaceId}/payments/${paymentId}/receipt.pdf`,
+  );
+}
+
+export function downloadPaymentProofApi(
+  workspaceId: string,
+  paymentId: string,
+  download = false,
+) {
+  const qs = download ? '?download=1' : '';
+  return apiDownloadBlob(
+    `/workspaces/${workspaceId}/payments/${paymentId}/proof${qs}`,
+  );
 }

@@ -16,8 +16,12 @@ export interface CatalogItemFields {
   name: string;
   category: CatalogCategory;
   unitPrice: number;
+  costPrice: number;
   unitLabel: string;
   description: string;
+  trackStock: boolean;
+  stockQuantity: number;
+  lowStockThreshold: number;
   isActive: boolean;
   createdAt?: Date;
   updatedAt?: Date;
@@ -44,8 +48,12 @@ const catalogItemSchema = new mongoose.Schema<CatalogItemFields>(
       required: true,
     },
     unitPrice: { type: Number, required: true, min: 0 },
+    costPrice: { type: Number, default: 0, min: 0 },
     unitLabel: { type: String, default: 'pcs', trim: true, maxlength: 32 },
     description: { type: String, default: '', trim: true, maxlength: 500 },
+    trackStock: { type: Boolean, default: false },
+    stockQuantity: { type: Number, default: 0, min: 0 },
+    lowStockThreshold: { type: Number, default: 5, min: 0 },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

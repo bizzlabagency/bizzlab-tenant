@@ -105,21 +105,27 @@ export function idempotency(options: { required?: boolean } = {}): RequestHandle
       if (!finalized) {
         finalized = true;
         const statusCode = res.statusCode;
-        if (statusCode >= 200 && statusCode < 300) {
-          void IdempotencyRecord.updateOne(
-            { workspaceId, key: rawKey },
-            {
-              $set: {
-                status: 'completed',
-                responseStatus: statusCode,
-                responseBody: payload,
-              },
-            },
-          ).catch(() => {});
-        } else {
-          // Request gagal (4xx/5xx): bebaskan key agar bisa dicoba ulang setelah perbaikan input.
-          void IdempotencyRecord.deleteOne({ workspaceId, key: rawKey }).catch(() => {});
-        }
+        const persist =
+          statusCode >= 200 && statusCode < 300
+            ? IdempotencyRecord.updateOne(
+                { workspaceId, key: rawKey },
+                {
+                  $set: {
+                    status: 'completed',
+                    responseStatus: statusCode,
+                    responseBody: payload,
+                  },
+                },
+              )
+            : // Request gagal (4xx/5xx): bebaskan key agar bisa dicoba ulang setelah perbaikan input.
+              IdempotencyRecord.deleteOne({ workspaceId, key: rawKey });
+
+        void persist
+          .catch(() => {})
+          .finally(() => {
+            originalJson(payload);
+          });
+        return res;
       }
       return originalJson(payload);
     }) as typeof res.json;

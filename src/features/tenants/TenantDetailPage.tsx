@@ -3,7 +3,10 @@ import {
   ArrowLeft,
   Copy,
   Download,
+  FileSpreadsheet,
+  FileText,
   Lock,
+  MessageCircle,
   Printer,
   RotateCcw,
   ShieldCheck,
@@ -29,6 +32,10 @@ import { listRentalsApi } from '@/features/rentals/api';
 import {
   createRegistrationLinkApi,
   downloadIdDocumentApi,
+  downloadPaymentReceiptPdfApi,
+  downloadRentalInvoicePdfApi,
+  downloadTenantExcelApi,
+  downloadTenantStatementPdfApi,
   getPrivateProfileApi,
   getRegistrationLinkStatusApi,
   getTenantLedgerApi,
@@ -39,8 +46,10 @@ import {
 } from '@/features/tenants/api';
 import { useWorkspace } from '@/features/workspace/context';
 import { ApiError } from '@/lib/api/errors';
+import { triggerBlobDownload } from '@/lib/files';
 import { formatDate, formatDateTime, formatIdr } from '@/lib/format';
 import { bookingStatusTone, paymentStatusTone } from '@/lib/semantic-badges';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
 type TabId = 'ledger' | 'rentals' | 'pii';
 
@@ -139,6 +148,68 @@ export function TenantDetailPage() {
     }
   };
 
+  const openWaDirect = async () => {
+    try {
+      const stmt = await getTenantStatementApi(active.id, tenantId);
+      const url = buildWhatsAppUrl(tenant?.phone, stmt.whatsappSummary);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch {
+      pushToast('Gagal menyiapkan pesan WhatsApp', 'error');
+    }
+  };
+
+  const downloadLedgerExcel = async () => {
+    try {
+      const { blob, filename } = await downloadTenantExcelApi(
+        active.id,
+        tenantId,
+      );
+      triggerBlobDownload(blob, filename);
+      pushToast(`Client Ledger Excel ${filename} berhasil diunduh`);
+    } catch {
+      pushToast('Gagal mengunduh Excel Client Ledger', 'error');
+    }
+  };
+
+  const downloadStatementPdf = async () => {
+    try {
+      const { blob, filename } = await downloadTenantStatementPdfApi(
+        active.id,
+        tenantId,
+      );
+      triggerBlobDownload(blob, filename);
+      pushToast(`Invoice / Statement PDF ${filename} berhasil diunduh`);
+    } catch {
+      pushToast('Gagal mengunduh Statement PDF', 'error');
+    }
+  };
+
+  const downloadRentalInvoicePdf = async (rentalId: string) => {
+    try {
+      const { blob, filename } = await downloadRentalInvoicePdfApi(
+        active.id,
+        rentalId,
+      );
+      triggerBlobDownload(blob, filename);
+      pushToast(`Invoice ${filename} berhasil diunduh`);
+    } catch {
+      pushToast('Gagal mengunduh Invoice PDF', 'error');
+    }
+  };
+
+  const downloadReceiptPdf = async (paymentId: string) => {
+    try {
+      const { blob, filename } = await downloadPaymentReceiptPdfApi(
+        active.id,
+        paymentId,
+      );
+      triggerBlobDownload(blob, filename);
+      pushToast(`Kwitansi ${filename} berhasil diunduh`);
+    } catch {
+      pushToast('Gagal mengunduh Kwitansi PDF', 'error');
+    }
+  };
+
   const downloadKtp = async () => {
     try {
       const { blob, filename } = await downloadIdDocumentApi(
@@ -213,9 +284,18 @@ export function TenantDetailPage() {
           <Button variant="secondary" onClick={() => void copyWaSummary()}>
             <Copy size={15} /> Copy WA
           </Button>
+          <Button variant="secondary" onClick={() => void openWaDirect()}>
+            <MessageCircle size={15} /> Kirim WA
+          </Button>
+          <Button variant="secondary" onClick={() => void downloadLedgerExcel()}>
+            <FileSpreadsheet size={15} /> Export Excel
+          </Button>
+          <Button variant="secondary" onClick={() => void downloadStatementPdf()}>
+            <FileText size={15} /> Invoice PDF
+          </Button>
           <Link to={`/print/statement/${tenant.id}`}>
             <Button variant="secondary">
-              <Printer size={15} /> Cetak Statement
+              <Printer size={15} /> Cetak
             </Button>
           </Link>
         </div>
@@ -361,13 +441,23 @@ export function TenantDetailPage() {
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-1">
                       {e.paymentId && e.entryType === 'PAYMENT' && (
-                        <Link
-                          to={`/print/receipt/${e.paymentId}`}
-                          title="Cetak Kwitansi"
-                          className="rounded p-1 text-muted hover:bg-surface-alt hover:text-primary"
-                        >
-                          <Printer size={14} />
-                        </Link>
+                        <>
+                          <button
+                            type="button"
+                            title="Unduh Kwitansi PDF"
+                            onClick={() => void downloadReceiptPdf(e.paymentId!)}
+                            className="rounded p-1 text-muted hover:bg-surface-alt hover:text-primary"
+                          >
+                            <FileText size={14} />
+                          </button>
+                          <Link
+                            to={`/print/receipt/${e.paymentId}`}
+                            title="Cetak Kwitansi"
+                            className="rounded p-1 text-muted hover:bg-surface-alt hover:text-primary"
+                          >
+                            <Printer size={14} />
+                          </Link>
+                        </>
                       )}
                       {canManageMaster && e.entryType !== 'REVERSAL' && (
                         <button
@@ -440,7 +530,8 @@ export function TenantDetailPage() {
                 <th className="pb-2 pr-3">Segmen</th>
                 <th className="pb-2 pr-3 text-right">Tagihan</th>
                 <th className="pb-2 pr-3">Bayar</th>
-                <th className="pb-2">Status</th>
+                <th className="pb-2 pr-3">Status</th>
+                <th className="pb-2 text-right">Invoice</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -465,10 +556,19 @@ export function TenantDetailPage() {
                       {r.billingSummary.paymentStatus}
                     </StatusBadge>
                   </td>
-                  <td className="py-3">
+                  <td className="py-3 pr-3">
                     <StatusBadge tone={bookingStatusTone(r.bookingStatus)}>
                       {r.bookingStatus}
                     </StatusBadge>
+                  </td>
+                  <td className="py-3 text-right">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => void downloadRentalInvoicePdf(r.id)}
+                    >
+                      <FileText size={13} /> PDF
+                    </Button>
                   </td>
                 </tr>
               ))}

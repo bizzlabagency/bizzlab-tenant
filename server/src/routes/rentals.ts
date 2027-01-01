@@ -21,6 +21,16 @@ import {
   type QuoteRentalBody,
 } from '../schemas/rental.js';
 import {
+  runRecurringBillingBody,
+  type RunRecurringBillingBody,
+} from '../schemas/release2.js';
+import {
+  listDueRecurringRentals,
+  runRecurringBilling,
+} from '../services/recurring-billing.js';
+import { buildRentalInvoicePdf } from '../services/pdf-invoice.js';
+import { assertWorkspaceFeature } from '../services/plan-enforcement.js';
+import {
   addLateFee,
   cancelRental,
   checkInRental,
@@ -100,6 +110,47 @@ export function rentalRouter() {
       res.status(201).json(result);
     },
   );
+
+  router.get('/recurring/due', async (req, res) => {
+    const propertyId =
+      typeof req.query.propertyId === 'string' && req.query.propertyId.trim()
+        ? req.query.propertyId.trim()
+        : undefined;
+    const rawLead = Number(req.query.leadDays ?? 3);
+    const leadDays = Number.isFinite(rawLead) ? rawLead : 3;
+    const dueRentals = await listDueRecurringRentals(req.workspace!, {
+      propertyId,
+      leadDays,
+    });
+    res.json({ dueRentals });
+  });
+
+  router.post(
+    '/recurring/run',
+    requireRole('owner', 'admin'),
+    validate({ body: runRecurringBillingBody }),
+    async (req, res) => {
+      await assertWorkspaceFeature(req.workspace!.id, 'recurring_billing');
+      const result = await runRecurringBilling({
+        workspace: req.workspace!,
+        actorId: req.user!.id,
+        body: req.validated?.body as RunRecurringBillingBody,
+      });
+      res.json(result);
+    },
+  );
+
+  router.get('/:rentalId/invoice.pdf', async (req, res) => {
+    const { filename, buffer } = await buildRentalInvoicePdf({
+      workspace: req.workspace!,
+      rentalId: String(req.params.rentalId),
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).send(buffer);
+  });
 
   router.get('/:rentalId', async (req, res) => {
     const rental = await getRental(req.workspace!, String(req.params.rentalId));

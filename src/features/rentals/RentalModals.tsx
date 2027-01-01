@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
@@ -20,9 +20,13 @@ import {
   type RentalItem,
   type RentalQuoteResult,
 } from '@/features/rentals/api';
-import { listTenantsApi } from '@/features/tenants/api';
+import {
+  downloadRentalInvoicePdfApi,
+  listTenantsApi,
+} from '@/features/tenants/api';
 import { useWorkspace } from '@/features/workspace/context';
 import { ApiError } from '@/lib/api/errors';
+import { triggerBlobDownload } from '@/lib/files';
 import {
   formatDateTime,
   formatIdr,
@@ -57,6 +61,7 @@ export function QuickBookingDrawer({
     toLocalDateTimeInput(new Date(Date.now() + 86_400_000)),
   );
   const [checkInNow, setCheckInNow] = useState(true);
+  const [autoRenew, setAutoRenew] = useState(false);
   const [payNow, setPayNow] = useState('');
   const [payMethod, setPayMethod] = useState<'QRIS' | 'CASH' | 'BANK_TRANSFER'>(
     'QRIS',
@@ -126,6 +131,7 @@ export function QuickBookingDrawer({
         checkInAt: localDateTimeToIso(checkInLocal),
         checkOutAt: localDateTimeToIso(checkOutLocal),
         checkInImmediately: checkInNow,
+        autoRenew,
         ...(amt > 0
           ? {
               initialPayment: {
@@ -274,6 +280,16 @@ export function QuickBookingDrawer({
             onChange={(e) => setCheckInNow(e.target.checked)}
           />
           Langsung Check-in sekarang (ubah status kamar ke OCCUPIED)
+        </label>
+
+        <label className="flex items-center gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            className="accent-primary"
+            checked={autoRenew}
+            onChange={(e) => setAutoRenew(e.target.checked)}
+          />
+          Aktifkan Perpanjangan Bulanan Otomatis (Recurring Billing)
         </label>
 
         <div className="border-t border-border pt-4">
@@ -593,7 +609,21 @@ export function RentalDetailModal({
   rental: RentalItem | null;
   onClose: () => void;
 }) {
+  const { active } = useWorkspace();
   if (!rental) return null;
+
+  const downloadInvoice = async () => {
+    try {
+      const { blob, filename } = await downloadRentalInvoicePdfApi(
+        active.id,
+        rental.id,
+      );
+      triggerBlobDownload(blob, filename);
+      pushToast(`Invoice ${filename} berhasil diunduh`);
+    } catch {
+      pushToast('Gagal mengunduh Invoice PDF', 'error');
+    }
+  };
 
   return (
     <Modal
@@ -670,6 +700,13 @@ export function RentalDetailModal({
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="flex justify-end gap-2 pt-1">
+          <Button variant="secondary" onClick={() => void downloadInvoice()}>
+            <FileText size={15} /> Unduh Invoice PDF
+          </Button>
+          <Button onClick={onClose}>Tutup</Button>
         </div>
       </div>
     </Modal>

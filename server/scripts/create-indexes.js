@@ -6,6 +6,7 @@ import { CatalogItem } from '../dist/models/catalog-item.js';
 import { ChargeAllocationState } from '../dist/models/charge-allocation-state.js';
 import { Counter } from '../dist/models/counter.js';
 import { DepositLedger } from '../dist/models/deposit-ledger.js';
+import { Expense } from '../dist/models/expense.js';
 import { IdempotencyRecord } from '../dist/models/idempotency-record.js';
 import { Invitation } from '../dist/models/invitation.js';
 import { LedgerEntry } from '../dist/models/ledger-entry.js';
@@ -18,6 +19,7 @@ import { RentalTransaction } from '../dist/models/rental-transaction.js';
 import { Room } from '../dist/models/room.js';
 import { RoomType } from '../dist/models/room-type.js';
 import { Session } from '../dist/models/session.js';
+import { StockMovement } from '../dist/models/stock-movement.js';
 import { Tenant } from '../dist/models/tenant.js';
 import { TenantPrivateProfile } from '../dist/models/tenant-private-profile.js';
 import { TenantRegistrationToken } from '../dist/models/tenant-registration-token.js';
@@ -49,6 +51,8 @@ const models = [
   PaymentAllocation,
   ChargeAllocationState,
   DepositLedger,
+  Expense,
+  StockMovement,
   RentalTransaction,
   TenantPrivateProfile,
   TenantRegistrationToken,

@@ -1,17 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { Printer } from 'lucide-react';
+import { FileText, Paperclip, Printer } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CategoryBadge } from '@/components/ui/SemanticBadge';
+import { pushToast } from '@/components/ui/toast-store';
 import {
+  downloadPaymentProofApi,
+  downloadPaymentReceiptPdfApi,
+  downloadTenantStatementPdfApi,
   getPaymentReceiptApi,
   getTenantStatementApi,
   listTenantsApi,
   listWorkspacePaymentsApi,
 } from '@/features/tenants/api';
 import { useWorkspace } from '@/features/workspace/context';
+import { openBlobInNewTab, triggerBlobDownload } from '@/lib/files';
 import { formatDate, formatDateTime, formatIdr } from '@/lib/format';
 
 export function PaymentsPage() {
@@ -28,6 +33,28 @@ export function PaymentsPage() {
   });
 
   const tenantMap = new Map((tenantsQ.data ?? []).map((t) => [t.id, t]));
+
+  const viewProof = async (paymentId: string) => {
+    try {
+      const { blob } = await downloadPaymentProofApi(active.id, paymentId);
+      openBlobInNewTab(blob);
+    } catch {
+      pushToast('Gagal membuka bukti transfer', 'error');
+    }
+  };
+
+  const downloadPdf = async (paymentId: string) => {
+    try {
+      const { blob, filename } = await downloadPaymentReceiptPdfApi(
+        active.id,
+        paymentId,
+      );
+      triggerBlobDownload(blob, filename);
+      pushToast(`Kwitansi ${filename} berhasil diunduh`);
+    } catch {
+      pushToast('Gagal mengunduh Kwitansi PDF', 'error');
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -83,11 +110,30 @@ export function PaymentsPage() {
                   {formatIdr(p.amount)}
                 </td>
                 <td className="px-5 py-3.5 text-right">
-                  <Link to={`/print/receipt/${p.id}`}>
-                    <Button size="sm" variant="secondary">
-                      <Printer size={14} /> Cetak
+                  <div className="inline-flex items-center gap-1.5">
+                    {p.hasProof && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        title="Lihat Bukti Transfer"
+                        onClick={() => void viewProof(p.id)}
+                      >
+                        <Paperclip size={14} /> Bukti
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => void downloadPdf(p.id)}
+                    >
+                      <FileText size={14} /> PDF
                     </Button>
-                  </Link>
+                    <Link to={`/print/receipt/${p.id}`}>
+                      <Button size="sm" variant="secondary">
+                        <Printer size={14} /> Cetak
+                      </Button>
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -123,13 +169,49 @@ export function PaymentReceiptPrintPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-6">
-      <div className="flex justify-between print:hidden">
+      <div className="flex flex-wrap justify-between gap-2 print:hidden">
         <Link to="/payments">
           <Button variant="secondary">Kembali</Button>
         </Link>
-        <Button onClick={() => window.print()}>
-          <Printer size={16} /> Cetak / Simpan PDF
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {data.payment.hasProof && (
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                try {
+                  const { blob } = await downloadPaymentProofApi(
+                    active.id,
+                    paymentId,
+                  );
+                  openBlobInNewTab(blob);
+                } catch {
+                  pushToast('Gagal membuka bukti transfer', 'error');
+                }
+              }}
+            >
+              <Paperclip size={15} /> Lihat Bukti Transfer
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              try {
+                const { blob, filename } = await downloadPaymentReceiptPdfApi(
+                  active.id,
+                  paymentId,
+                );
+                triggerBlobDownload(blob, filename);
+              } catch {
+                pushToast('Gagal mengunduh PDF', 'error');
+              }
+            }}
+          >
+            <FileText size={15} /> Download PDF
+          </Button>
+          <Button onClick={() => window.print()}>
+            <Printer size={16} /> Cetak
+          </Button>
+        </div>
       </div>
 
       <Card className="space-y-5">
@@ -222,13 +304,31 @@ export function TenantStatementPrintPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="flex justify-between print:hidden">
+      <div className="flex flex-wrap justify-between gap-2 print:hidden">
         <Link to={`/tenants/${tenantId}`}>
           <Button variant="secondary">Kembali ke Ledger</Button>
         </Link>
-        <Button onClick={() => window.print()}>
-          <Printer size={16} /> Cetak / Simpan PDF
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              try {
+                const { blob, filename } = await downloadTenantStatementPdfApi(
+                  active.id,
+                  tenantId,
+                );
+                triggerBlobDownload(blob, filename);
+              } catch {
+                pushToast('Gagal mengunduh PDF', 'error');
+              }
+            }}
+          >
+            <FileText size={15} /> Download PDF
+          </Button>
+          <Button onClick={() => window.print()}>
+            <Printer size={16} /> Cetak
+          </Button>
+        </div>
       </div>
 
       <Card className="space-y-5">

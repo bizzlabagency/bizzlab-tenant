@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { ThemeSelector } from '@/components/theme/ThemeSelector';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/TextField';
@@ -15,15 +16,9 @@ import {
   registerApi,
   resetPasswordApi,
   updateProfileApi,
-  updateThemeApi,
   verifyEmailApi,
 } from '@/features/auth/api';
 import { ApiError } from '@/lib/api/errors';
-import {
-  applyDocumentTheme,
-  THEME_OPTIONS,
-  type UserTheme,
-} from '@/lib/theme';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -183,29 +178,41 @@ export function RegisterPage() {
   );
 }
 
+// Cache per-token agar React StrictMode double-effect tidak memanggil verify dua kali.
+const verifyPromiseCache = new Map<string, Promise<{ message: string }>>();
+
 export function VerifyEmailPage() {
-  const [status, setStatus] = useState<'loading' | 'ok' | 'err'>('loading');
-  const [message, setMessage] = useState('Memverifikasi tautan…');
+  const [token] = useState(() => readAndClearHashToken());
+  const [status, setStatus] = useState<'loading' | 'ok' | 'err'>(() =>
+    token ? 'loading' : 'err',
+  );
+  const [message, setMessage] = useState(() =>
+    token ? 'Memverifikasi tautan…' : 'Token verifikasi tidak ditemukan.',
+  );
 
   useEffect(() => {
-    const token = readAndClearHashToken();
-    if (!token) {
-      setStatus('err');
-      setMessage('Token verifikasi tidak ditemukan.');
-      return;
+    if (!token) return;
+    let active = true;
+    let req = verifyPromiseCache.get(token);
+    if (!req) {
+      req = verifyEmailApi(token);
+      verifyPromiseCache.set(token, req);
     }
-    verifyEmailApi(token)
+    req
       .then((res) => {
+        if (!active) return;
         setStatus('ok');
         setMessage(res.message);
       })
       .catch((err) => {
+        if (!active) return;
         setStatus('err');
-        setMessage(
-          err instanceof ApiError ? err.message : 'Verifikasi gagal',
-        );
+        setMessage(err instanceof ApiError ? err.message : 'Verifikasi gagal');
       });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   return (
     <Card>
@@ -347,17 +354,6 @@ export function AccountPage() {
       pushToast(err instanceof ApiError ? err.message : 'Gagal', 'error'),
   });
 
-  const themeMut = useMutation({
-    mutationFn: (theme: UserTheme) => updateThemeApi(theme),
-    onSuccess: (res) => {
-      qc.setQueryData(currentUserQuery.queryKey, res.user);
-      applyDocumentTheme(res.user.theme);
-      pushToast('Tema berhasil diterapkan');
-    },
-    onError: (err) =>
-      pushToast(err instanceof ApiError ? err.message : 'Gagal ganti tema', 'error'),
-  });
-
   const passMut = useMutation({
     mutationFn: () => changePasswordApi({ currentPassword, newPassword }),
     onSuccess: () => {
@@ -433,39 +429,7 @@ export function AccountPage() {
       </div>
 
       <Card>
-        <h2 className="font-display text-base font-semibold">
-          Tema Tampilan (Standar BizzLab)
-        </h2>
-        <p className="mt-1 text-xs text-muted">
-          Paket saat ini: <strong className="uppercase">{user?.plan ?? 'free'}</strong>
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {THEME_OPTIONS.map((opt) => {
-            const active = user?.theme === opt.id;
-            const locked = opt.proOnly && user?.plan !== 'pro';
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={locked || themeMut.isPending}
-                onClick={() => themeMut.mutate(opt.id)}
-                className={`rounded-xl border p-4 text-left transition-colors ${
-                  active
-                    ? 'border-primary bg-primary-soft/60'
-                    : 'border-border bg-surface hover:border-border-strong'
-                } disabled:cursor-not-allowed disabled:opacity-60`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-text">{opt.name}</span>
-                  <span className="rounded-full border border-border bg-canvas px-2 py-0.5 text-[11px] font-semibold text-muted">
-                    {opt.badge}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs text-muted">{opt.description}</p>
-              </button>
-            );
-          })}
-        </div>
+        <ThemeSelector />
       </Card>
     </div>
   );

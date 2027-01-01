@@ -4,11 +4,15 @@ import {
   assertPropertyAccess,
   type WorkspaceContext,
 } from '../middleware/workspace.js';
-import { CatalogItem } from '../models/catalog-item.js';
+import {
+  CatalogItem,
+  type CatalogItemDocument,
+} from '../models/catalog-item.js';
 import {
   ChargeAllocationState,
   type ChargeAllocationStateDocument,
 } from '../models/charge-allocation-state.js';
+import { StockMovement } from '../models/stock-movement.js';
 import {
   LedgerEntry,
   type LedgerCategory,
@@ -43,6 +47,7 @@ import type {
 import { AppError } from '../utils/app-error.js';
 import { recordAudit } from './audit.js';
 import { nextDocumentCode } from './counter.js';
+import type { createProofStorageService } from './proof-storage.js';
 import { toPublicTenant } from './tenants.js';
 
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
@@ -130,6 +135,8 @@ export function toPublicPayment(
     tipLedgerEntryId: doc.tipLedgerEntryId
       ? doc.tipLedgerEntryId.toString()
       : null,
+    hasProof: Boolean(doc.proofFileKey),
+    proofMime: doc.proofMime ?? null,
     notes: doc.notes,
     createdBy: doc.createdBy.toString(),
     createdAt: doc.createdAt ?? null,
@@ -403,10 +410,7 @@ export async function postAddonCharge(input: {
       .map((i) => i.catalogItemId)
       .filter((id): id is string => Boolean(id));
 
-    const catalogMap = new Map<
-      string,
-      { _id: Types.ObjectId; name: string; unitPrice: number; category: string }
-    >();
+    const catalogMap = new Map<string, CatalogItemDocument>();
 
     if (catalogIds.length > 0) {
       const items = await CatalogItem.find({
@@ -416,9 +420,7 @@ export async function postAddonCharge(input: {
         workspaceId: workspace.id,
         propertyId,
         isActive: true,
-      })
-        .session(session)
-        .lean();
+      }).session(session);
 
       for (const item of items) {
         catalogMap.set(item._id.toString(), item);
@@ -426,6 +428,12 @@ export async function postAddonCharge(input: {
     }
 
     const resolvedItems: LedgerLineItem[] = [];
+    const pendingStockDeductions: Array<{
+      item: CatalogItemDocument;
+      qty: number;
+      stockAfter: number;
+    }> = [];
+    const touchedCatalogItems = new Map<string, CatalogItemDocument>();
     let totalAmount = 0;
     let inferredCategory: LedgerCategory = body.category ?? 'OTHER';
 
@@ -438,6 +446,22 @@ export async function postAddonCharge(input: {
             'CATALOG_ITEM_NOT_FOUND',
             'Item katalog tidak ditemukan atau nonaktif di properti ini',
           );
+        }
+        if (found.trackStock) {
+          if (found.stockQuantity < item.qty) {
+            throw new AppError(
+              409,
+              'INSUFFICIENT_STOCK',
+              `Stok ${found.name} tidak mencukupi (tersedia: ${found.stockQuantity} ${found.unitLabel}, diminta: ${item.qty})`,
+            );
+          }
+          found.stockQuantity -= item.qty;
+          touchedCatalogItems.set(found._id.toString(), found);
+          pendingStockDeductions.push({
+            item: found,
+            qty: item.qty,
+            stockAfter: found.stockQuantity,
+          });
         }
         const subtotal = found.unitPrice * item.qty;
         totalAmount += subtotal;
@@ -493,6 +517,28 @@ export async function postAddonCharge(input: {
       notes: body.notes ?? '',
       session,
     });
+
+    if (touchedCatalogItems.size > 0) {
+      for (const catItem of touchedCatalogItems.values()) {
+        await catItem.save({ session });
+      }
+      await StockMovement.create(
+        pendingStockDeductions.map((d) => ({
+          workspaceId: workspace.id,
+          propertyId,
+          catalogItemId: d.item._id,
+          movementType: 'SALE_DEDUCTION',
+          quantityDelta: -d.qty,
+          stockAfter: d.stockAfter,
+          unitCostSnapshot: d.item.costPrice ?? 0,
+          linkedLedgerEntryId: posted.entry._id,
+          linkedExpenseId: null,
+          notes: `Penjualan add-on (${tenant.displayName})`,
+          createdBy: new mongoose.Types.ObjectId(actorId),
+        })),
+        { session, ordered: true },
+      );
+    }
 
     resultEntry = posted.entry;
     resultTenant = tenant;
@@ -697,6 +743,7 @@ export interface RecordPaymentInSessionInput {
   propertyId: Types.ObjectId;
   tenant: TenantDocument;
   actorId: string;
+  paymentId?: Types.ObjectId;
   amount: number;
   method: PaymentMethod;
   externalRef?: string;
@@ -704,6 +751,8 @@ export interface RecordPaymentInSessionInput {
   allocationMode: AllocationMode;
   manualAllocations?: Array<{ targetLedgerEntryId: string; amount: number }>;
   overpaymentHandling?: 'TIP' | 'CREDIT_BALANCE';
+  proofFileKey?: string | null;
+  proofMime?: string | null;
   notes?: string;
   session: ClientSession;
 }
@@ -714,6 +763,7 @@ export async function recordPaymentInSession(input: RecordPaymentInSessionInput)
     propertyId,
     tenant,
     actorId,
+    paymentId: providedPaymentId,
     amount,
     method,
     externalRef = '',
@@ -721,6 +771,8 @@ export async function recordPaymentInSession(input: RecordPaymentInSessionInput)
     allocationMode,
     manualAllocations,
     overpaymentHandling,
+    proofFileKey = null,
+    proofMime = null,
     notes = '',
     session,
   } = input;
@@ -829,7 +881,7 @@ export async function recordPaymentInSession(input: RecordPaymentInSessionInput)
   }
 
   // 3. Buat kode kwitansi & LedgerEntry PAYMENT (CREDIT)
-  const paymentId = new mongoose.Types.ObjectId();
+  const paymentId = providedPaymentId ?? new mongoose.Types.ObjectId();
   const receiptCode = await nextDocumentCode(workspaceId, 'PAY', paidAt, session);
 
   const paymentSeq = tenant.nextSequenceNo;
@@ -927,6 +979,8 @@ export async function recordPaymentInSession(input: RecordPaymentInSessionInput)
         overpaymentAmount,
         ledgerEntryId: paymentEntry._id,
         tipLedgerEntryId: tipEntry ? tipEntry._id : null,
+        proofFileKey,
+        proofMime,
         notes,
         createdBy: actorId,
       },
@@ -991,8 +1045,9 @@ export async function recordPayment(input: {
   tenantId: string;
   actorId: string;
   body: RecordPaymentBody;
+  proofStorage?: ReturnType<typeof createProofStorageService>;
 }) {
-  const { workspace, tenantId, actorId, body } = input;
+  const { workspace, tenantId, actorId, body, proofStorage } = input;
   let resultPayment: PaymentDocument | null = null;
   let resultAllocations: Array<{
     targetLedgerEntryId: string;
@@ -1002,70 +1057,124 @@ export async function recordPayment(input: {
   }> = [];
   let resultTenant: TenantDocument | null = null;
 
-  await mongoose.connection.transaction(async (session) => {
-    const propertyId = await assertPropertyInWorkspace(
-      workspace,
-      body.propertyId,
-      session,
-    );
-    const tenant = await lockTenant(workspace.id, tenantId, session);
-    const paidAt = body.paidAt ? new Date(body.paidAt) : new Date();
+  const paymentId = new mongoose.Types.ObjectId();
+  let savedProof: { fileKey: string; mimeType: string } | null = null;
 
-    const recorded = await recordPaymentInSession({
+  if (body.proofFileBase64) {
+    if (!proofStorage) {
+      throw new AppError(
+        500,
+        'PROOF_STORAGE_UNAVAILABLE',
+        'Penyimpanan bukti transfer belum terkonfigurasi',
+      );
+    }
+    savedProof = await proofStorage.saveProof({
       workspaceId: workspace.id,
-      propertyId,
-      tenant,
-      actorId,
-      amount: body.amount,
-      method: body.method,
-      externalRef: body.externalRef ?? '',
-      paidAt,
-      allocationMode: body.allocationMode,
-      manualAllocations: body.manualAllocations,
-      overpaymentHandling: body.overpaymentHandling,
-      notes: body.notes ?? '',
-      session,
+      kind: 'payment_proof',
+      entityId: paymentId.toString(),
+      base64: body.proofFileBase64,
     });
+  }
 
-    resultPayment = recorded.payment;
-    resultAllocations = recorded.allocations;
-    resultTenant = tenant;
+  try {
+    await mongoose.connection.transaction(async (session) => {
+      const propertyId = await assertPropertyInWorkspace(
+        workspace,
+        body.propertyId,
+        session,
+      );
+      const tenant = await lockTenant(workspace.id, tenantId, session);
+      const paidAt = body.paidAt ? new Date(body.paidAt) : new Date();
 
-    await recordAudit(
-      {
+      const recorded = await recordPaymentInSession({
         workspaceId: workspace.id,
+        propertyId,
+        tenant,
         actorId,
-        action: 'payment.recorded',
-        entityType: 'payment',
-        entityId: recorded.payment._id,
-        changes: {
-          amount: { before: null, after: body.amount },
-          method: { before: null, after: body.method },
-          overpaymentHandling: {
-            before: null,
-            after: recorded.payment.overpaymentHandling,
+        paymentId,
+        amount: body.amount,
+        method: body.method,
+        externalRef: body.externalRef ?? '',
+        paidAt,
+        allocationMode: body.allocationMode,
+        manualAllocations: body.manualAllocations,
+        overpaymentHandling: body.overpaymentHandling,
+        proofFileKey: savedProof?.fileKey ?? null,
+        proofMime: savedProof?.mimeType ?? null,
+        notes: body.notes ?? '',
+        session,
+      });
+
+      resultPayment = recorded.payment;
+      resultAllocations = recorded.allocations;
+      resultTenant = tenant;
+
+      await recordAudit(
+        {
+          workspaceId: workspace.id,
+          actorId,
+          action: 'payment.recorded',
+          entityType: 'payment',
+          entityId: recorded.payment._id,
+          changes: {
+            amount: { before: null, after: body.amount },
+            method: { before: null, after: body.method },
+            overpaymentHandling: {
+              before: null,
+              after: recorded.payment.overpaymentHandling,
+            },
+            overpaymentAmount: {
+              before: null,
+              after: recorded.payment.overpaymentAmount,
+            },
+            hasProof: { before: null, after: Boolean(savedProof) },
           },
-          overpaymentAmount: {
-            before: null,
-            after: recorded.payment.overpaymentAmount,
+          metadata: {
+            tenantId: tenant._id.toString(),
+            propertyId: propertyId.toString(),
+            receiptCode: recorded.payment.receiptCode,
+            allocationCount: recorded.allocations.length,
           },
         },
-        metadata: {
-          tenantId: tenant._id.toString(),
-          propertyId: propertyId.toString(),
-          receiptCode: recorded.payment.receiptCode,
-          allocationCount: recorded.allocations.length,
-        },
-      },
-      session,
-    );
-  });
+        session,
+      );
+    });
+  } catch (err) {
+    if (savedProof && proofStorage) {
+      await proofStorage.cleanupProof(savedProof.fileKey);
+    }
+    throw err;
+  }
 
   return {
     payment: toPublicPayment(resultPayment!),
     allocations: resultAllocations,
     tenant: toPublicTenant(resultTenant!),
   };
+}
+
+export async function getPaymentProof(input: {
+  workspace: WorkspaceContext;
+  paymentId: string;
+  proofStorage: ReturnType<typeof createProofStorageService>;
+}) {
+  const { workspace, paymentId, proofStorage } = input;
+  if (!OBJECT_ID_RE.test(paymentId)) throw notFound();
+  const payment = await Payment.findOne({
+    _id: paymentId,
+    workspaceId: workspace.id,
+  }).lean();
+  if (!payment) throw notFound();
+  assertPropertyAccess(workspace, payment.propertyId.toString());
+
+  return proofStorage.readProof({
+    workspaceId: workspace.id,
+    kind: 'payment_proof',
+    entityId: payment._id.toString(),
+    fileKey: payment.proofFileKey,
+    mimeType: payment.proofMime,
+    codePrefix: payment.receiptCode,
+  });
 }
 
 /**
@@ -1316,6 +1425,44 @@ export async function reverseLedgerEntry(input: {
               { session },
             );
           }
+        }
+      }
+
+      // Jika membatalkan ADDON_CHARGE yang item-nya melacak stok -> kembalikan stok atomik!
+      if (
+        original.entryType === 'ADDON_CHARGE' &&
+        original.lineItems &&
+        original.lineItems.length > 0
+      ) {
+        for (const li of original.lineItems) {
+          if (!li.catalogItemId || li.qty <= 0) continue;
+          const catItem = await CatalogItem.findOne({
+            _id: li.catalogItemId,
+            workspaceId: workspace.id,
+          }).session(session);
+          if (!catItem || !catItem.trackStock) continue;
+
+          catItem.stockQuantity += li.qty;
+          await catItem.save({ session });
+
+          await StockMovement.create(
+            [
+              {
+                workspaceId: workspace.id,
+                propertyId: catItem.propertyId,
+                catalogItemId: catItem._id,
+                movementType: 'REVERSAL_RESTORE',
+                quantityDelta: li.qty,
+                stockAfter: catItem.stockQuantity,
+                unitCostSnapshot: catItem.costPrice ?? 0,
+                linkedLedgerEntryId: revEntry._id,
+                linkedExpenseId: null,
+                notes: `Pengembalian stok dari reversal #${original.sequenceNo}: ${reason}`,
+                createdBy: new mongoose.Types.ObjectId(actorId),
+              },
+            ],
+            { session },
+          );
         }
       }
     }

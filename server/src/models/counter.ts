@@ -1,6 +1,6 @@
 import mongoose, { type Types } from 'mongoose';
 
-export type CounterScope = 'TRX' | 'PAY' | 'DEP';
+export type CounterScope = 'TRX' | 'PAY' | 'DEP' | 'EXP';
 
 export interface CounterFields {
   workspaceId: Types.ObjectId;
@@ -17,7 +17,7 @@ const counterSchema = new mongoose.Schema<CounterFields>({
   },
   scope: {
     type: String,
-    enum: ['TRX', 'PAY', 'DEP'],
+    enum: ['TRX', 'PAY', 'DEP', 'EXP'],
     required: true,
   },
   dateKey: {

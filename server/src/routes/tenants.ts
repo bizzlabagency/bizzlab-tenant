@@ -40,6 +40,10 @@ import {
   type UpdateTenantBody,
 } from '../schemas/tenant.js';
 import { createPiiVaultService } from '../services/pii-vault.js';
+import { exportTenantLedgerExcel } from '../services/excel-export.js';
+import { buildTenantStatementPdf } from '../services/pdf-invoice.js';
+import { assertWorkspaceFeature } from '../services/plan-enforcement.js';
+import { createProofStorageService } from '../services/proof-storage.js';
 import {
   applyDepositToLedger,
   collectDeposit,
@@ -72,6 +76,8 @@ function parseOptionalDate(raw: unknown): Date | undefined {
 export function tenantRouter({ env }: { env: AppEnv }) {
   const router = Router();
   const piiVault = createPiiVaultService(env);
+  const proofStorage = createProofStorageService(env);
+  const proofUploadJson = express.json({ limit: '8mb' });
 
   // --- Tenant Operational Profile (Data Umum) ---
   router.get('/', async (req, res) => {
@@ -170,6 +176,39 @@ export function tenantRouter({ env }: { env: AppEnv }) {
     res.json(statement);
   });
 
+  router.get('/:tenantId/statement.pdf', async (req, res) => {
+    const { filename, buffer } = await buildTenantStatementPdf({
+      workspace: req.workspace!,
+      tenantId: String(req.params.tenantId),
+      from: parseOptionalDate(req.query.from),
+      to: parseOptionalDate(req.query.to),
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).send(buffer);
+  });
+
+  router.get('/:tenantId/export-excel', async (req, res) => {
+    await assertWorkspaceFeature(req.workspace!.id, 'excel_import_export');
+    const { filename, buffer } = await exportTenantLedgerExcel({
+      workspace: req.workspace!,
+      tenantId: String(req.params.tenantId),
+      actorId: req.user!.id,
+      from: parseOptionalDate(req.query.from),
+      to: parseOptionalDate(req.query.to),
+    });
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).send(buffer);
+  });
+
   router.post(
     '/:tenantId/charges/addon',
     requireRole('owner', 'admin', 'staff'),
@@ -204,15 +243,21 @@ export function tenantRouter({ env }: { env: AppEnv }) {
 
   router.post(
     '/:tenantId/payments',
+    proofUploadJson,
     requireRole('owner', 'admin', 'staff'),
     idempotency({ required: true }),
     validate({ body: recordPaymentBody }),
     async (req, res) => {
+      const body = req.validated?.body as RecordPaymentBody;
+      if (body.proofFileBase64) {
+        await assertWorkspaceFeature(req.workspace!.id, 'proof_upload');
+      }
       const result = await recordPayment({
         workspace: req.workspace!,
         tenantId: String(req.params.tenantId),
         actorId: req.user!.id,
-        body: req.validated?.body as RecordPaymentBody,
+        body,
+        proofStorage,
       });
       res.status(201).json(result);
     },
@@ -342,6 +387,7 @@ export function tenantRouter({ env }: { env: AppEnv }) {
     requireRole('owner', 'admin', 'staff'),
     validate({ body: createRegistrationLinkBody }),
     async (req, res) => {
+      await assertWorkspaceFeature(req.workspace!.id, 'pii_vault');
       const result = await piiVault.createRegistrationLink({
         workspace: req.workspace!,
         tenantId: String(req.params.tenantId),
@@ -385,6 +431,7 @@ export function tenantRouter({ env }: { env: AppEnv }) {
     express.json({ limit: '8mb' }),
     validate({ body: privateProfileBody }),
     async (req, res) => {
+      await assertWorkspaceFeature(req.workspace!.id, 'pii_vault');
       const result = await piiVault.upsertPrivateProfileByAdmin({
         workspaceId: req.workspace!.id,
         tenantId: String(req.params.tenantId),

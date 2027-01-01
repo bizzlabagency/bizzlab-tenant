@@ -29,6 +29,7 @@ export const createRentalBody = z.strictObject({
   checkInAt: isoDateTime,
   checkOutAt: isoDateTime,
   checkInImmediately: z.boolean().default(false),
+  autoRenew: z.boolean().default(false),
   customRateName: z.string().trim().min(1).max(100).optional(),
   customBillingUnit: z.enum(BILLING_UNITS).optional(),
   manualUnitPrice: nonNegativeIdr.optional(),

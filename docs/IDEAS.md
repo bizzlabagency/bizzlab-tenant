@@ -17,3 +17,11 @@ Kumpulan ide produk, bisnis, dan strategi untuk **BizzLab Tenant** (*BizzLab Dig
 - **Rencana Alokasi Dana:**
   - **Gaji Founder:** Rp 15.000.000
   - *(Alokasi lainnya: Rp 30.000.000 — belum dirinci)*
+
+---
+
+## 2. Upcoming Project — BizzLab Accounting
+**Dicatat:** 2027-01-02
+
+- **Produk:** **BizzLab Accounting** (*BizzLab Digital & Solutions*)
+- **Status:** Upcoming Project (rencana proyek berikutnya dalam ekosistem BizzLab)

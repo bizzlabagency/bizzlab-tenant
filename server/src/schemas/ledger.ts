@@ -74,6 +74,7 @@ export const recordPaymentBody = z
       .optional(),
     overpaymentHandling: z.enum(['TIP', 'CREDIT_BALANCE']).optional(),
     notes: z.string().trim().max(1000).optional(),
+    proofFileBase64: z.string().max(7_200_000).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.allocationMode === 'MANUAL') {

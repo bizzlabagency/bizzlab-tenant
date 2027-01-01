@@ -1,0 +1,26 @@
+# BizzLab Tenant — Caddy Automatic HTTPS Reverse Proxy
+# Set APP_DOMAIN di .env.production (contoh: tenant.bizzlab.id atau :80 untuk uji lokal)
+
+{$APP_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Batas body maksimum 10MB (endpoint KTP upload di backend memvalidasi batas 8MB + magic bytes)
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+	}
+
+	reverse_proxy app:4001 {
+		header_up X-Real-IP {remote_host}
+		health_uri /health/live
+		health_interval 15s
+		health_timeout 5s
+	}
+}

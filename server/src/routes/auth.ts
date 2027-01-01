@@ -67,6 +67,10 @@ const FORGOT_PASSWORD_ACCEPTED_MESSAGE =
 export function authRouter({ env, mailer }: AuthRouterOptions) {
   const router = Router();
   const sessions = createSessionService(env);
+  const withSuperAdmin = <T extends { email: string }>(u: T) => ({
+    ...u,
+    isSuperAdmin: env.SUPER_ADMIN_EMAILS.includes(u.email.toLowerCase()),
+  });
 
   router.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -273,7 +277,7 @@ export function authRouter({ env, mailer }: AuthRouterOptions) {
       const tokens = await sessions.create(user._id);
       setAuthCookies(res, env, tokens);
 
-      res.json({ user: toPublicUser(user) });
+      res.json({ user: withSuperAdmin(toPublicUser(user)) });
     },
   );
 
@@ -398,7 +402,7 @@ export function authRouter({ env, mailer }: AuthRouterOptions) {
 
   // Authenticated account routes
   router.get('/me', authenticate(sessions), (req, res) => {
-    res.json({ user: req.user });
+    res.json({ user: withSuperAdmin(req.user!) });
   });
 
   router.patch(
@@ -414,7 +418,7 @@ export function authRouter({ env, mailer }: AuthRouterOptions) {
       );
 
       if (!user) throw new AppError(404, 'NOT_FOUND', 'Resource tidak ditemukan');
-      res.json({ user: toPublicUser(user) });
+      res.json({ user: withSuperAdmin(toPublicUser(user)) });
     },
   );
 
@@ -434,7 +438,7 @@ export function authRouter({ env, mailer }: AuthRouterOptions) {
 
       user.theme = theme;
       await user.save();
-      res.json({ user: toPublicUser(user) });
+      res.json({ user: withSuperAdmin(toPublicUser(user)) });
     },
   );
 

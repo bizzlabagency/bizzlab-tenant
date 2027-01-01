@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, ShieldCheck } from 'lucide-react';
+import { Plus, Search, ShieldCheck, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/SemanticBadge';
 import { TextField } from '@/components/ui/TextField';
 import { pushToast } from '@/components/ui/toast-store';
+import { ExcelImportModal } from '@/features/reports/ExcelImportModal';
 import { createTenantApi, listTenantsApi } from '@/features/tenants/api';
 import { useWorkspace } from '@/features/workspace/context';
 import { ApiError } from '@/lib/api/errors';
@@ -18,10 +19,11 @@ import { paymentStatusTone } from '@/lib/semantic-badges';
 
 export function TenantsPage() {
   const qc = useQueryClient();
-  const { active, canOperate } = useWorkspace();
+  const { active, canOperate, canManageMaster } = useWorkspace();
   const [search, setSearch] = useState('');
   const [accFilter, setAccFilter] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
@@ -67,11 +69,18 @@ export function TenantsPage() {
             properti.
           </p>
         </div>
-        {canOperate && (
-          <Button onClick={() => setModalOpen(true)}>
-            <Plus size={16} /> Penghuni Baru
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {canManageMaster && (
+            <Button variant="secondary" onClick={() => setImportOpen(true)}>
+              <Upload size={15} /> Import Excel
+            </Button>
+          )}
+          {canOperate && (
+            <Button onClick={() => setModalOpen(true)}>
+              <Plus size={16} /> Penghuni Baru
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -222,6 +231,11 @@ export function TenantsPage() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+      />
     </div>
   );
 }

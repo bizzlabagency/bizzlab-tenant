@@ -3,9 +3,11 @@ import {
   AlertTriangle,
   ArrowRight,
   BedDouble,
+  Calendar,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/Button';
@@ -15,12 +17,74 @@ import { getDashboardSummaryApi } from '@/features/dashboard/api';
 import { useWorkspace } from '@/features/workspace/context';
 import { formatIdr } from '@/lib/format';
 
+type PeriodPreset = 'this_month' | 'last_7d' | 'last_30d' | 'last_month';
+
+function computePresetRange(preset: PeriodPreset): {
+  from: string;
+  to: string;
+  label: string;
+} {
+  const now = new Date();
+  const endToday = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+      23,
+      59,
+      59,
+      999,
+    ),
+  );
+  if (preset === 'last_7d') {
+    const start = new Date(endToday.getTime() - 6 * 86_400_000);
+    start.setUTCHours(0, 0, 0, 0);
+    return {
+      from: start.toISOString(),
+      to: endToday.toISOString(),
+      label: '7 Hari Terakhir',
+    };
+  }
+  if (preset === 'last_30d') {
+    const start = new Date(endToday.getTime() - 29 * 86_400_000);
+    start.setUTCHours(0, 0, 0, 0);
+    return {
+      from: start.toISOString(),
+      to: endToday.toISOString(),
+      label: '30 Hari Terakhir',
+    };
+  }
+  if (preset === 'last_month') {
+    const start = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0),
+    );
+    const end = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999),
+    );
+    return {
+      from: start.toISOString(),
+      to: end.toISOString(),
+      label: 'Bulan Lalu',
+    };
+  }
+  const start = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0),
+  );
+  return {
+    from: start.toISOString(),
+    to: endToday.toISOString(),
+    label: 'Bulan Ini',
+  };
+}
+
 export function DashboardPage() {
   const { active, activePropertyId, properties } = useWorkspace();
+  const [preset, setPreset] = useState<PeriodPreset>('this_month');
+  const range = useMemo(() => computePresetRange(preset), [preset]);
 
   const summaryQ = useQuery({
-    queryKey: ['dashboard', active.id, activePropertyId],
-    queryFn: () => getDashboardSummaryApi(active.id, activePropertyId),
+    queryKey: ['dashboard', active.id, activePropertyId, preset],
+    queryFn: () => getDashboardSummaryApi(active.id, activePropertyId, range),
   });
 
   const data = summaryQ.data;
@@ -36,10 +100,25 @@ export function DashboardPage() {
           <p className="text-sm text-muted">
             {activeProp
               ? `Properti: ${activeProp.name} (${activeProp.code})`
-              : `Seluruh Properti di ${active.name}`}
+              : `Seluruh Properti di ${active.name}`}{' '}
+            • Periode: <strong>{range.label}</strong>
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5">
+            <Calendar size={14} className="text-muted" aria-hidden />
+            <select
+              aria-label="Filter Periode Dashboard"
+              value={preset}
+              onChange={(e) => setPreset(e.target.value as PeriodPreset)}
+              className="h-9 bg-transparent text-xs font-medium text-text focus:outline-none"
+            >
+              <option value="this_month">Bulan Ini</option>
+              <option value="last_7d">7 Hari Terakhir</option>
+              <option value="last_30d">30 Hari Terakhir</option>
+              <option value="last_month">Bulan Lalu</option>
+            </select>
+          </div>
           <Link to="/rooms">
             <Button>
               <BedDouble size={16} /> Kelola Kamar & Sewa
@@ -139,6 +218,30 @@ export function DashboardPage() {
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
+            <Link
+              to="/expenses"
+              className="rounded-lg border border-border p-3 transition-colors hover:bg-surface-alt/50"
+            >
+              <span className="text-muted">Pengeluaran Bulan Ini</span>
+              <p className="mt-1 font-mono text-sm font-semibold text-danger">
+                {formatIdr(data?.expenses?.total ?? 0)}
+              </p>
+            </Link>
+            <Link
+              to="/expenses"
+              className="rounded-lg border border-border p-3 transition-colors hover:bg-surface-alt/50"
+            >
+              <span className="text-muted">Arus Kas Bersih (Cash Flow)</span>
+              <p
+                className={`mt-1 font-mono text-sm font-semibold ${
+                  (data?.cashFlow?.netCashFlow ?? 0) >= 0
+                    ? 'text-success'
+                    : 'text-danger'
+                }`}
+              >
+                {formatIdr(data?.cashFlow?.netCashFlow ?? 0)}
+              </p>
+            </Link>
             <div className="rounded-lg border border-border p-3">
               <span className="text-muted">Credit Balance Penghuni</span>
               <p className="mt-1 font-mono text-sm font-semibold text-teal">

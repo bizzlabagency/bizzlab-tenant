@@ -69,6 +69,16 @@ const schema = z
     PRIVATE_STORAGE_DIR: z.string().trim().min(1).optional(),
     SERVE_WEB: envBoolean,
     WEB_DIST_DIR: z.string().trim().min(1).optional(),
+    SUPER_ADMIN_EMAILS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    SALES_WHATSAPP_NUMBER: z.string().trim().default('6281200000000'),
   })
   .superRefine((data, ctx) => {
     if (data.MAIL_PROVIDER === 'resend' && !data.RESEND_API_KEY) {

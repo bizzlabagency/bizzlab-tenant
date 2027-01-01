@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 const variants = {
-  primary: 'bg-primary text-on-primary hover:bg-primary-hover',
+  primary: 'bizzlab-btn-primary bg-primary text-on-primary hover:bg-primary-hover',
   secondary: 'border border-border bg-surface text-text hover:bg-canvas',
   danger: 'bg-danger text-on-primary hover:opacity-90',
   ghost: 'text-body hover:bg-surface-alt hover:text-text',

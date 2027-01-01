@@ -90,7 +90,7 @@ async function login(email, name = 'Uji') {
   await send('post', '/api/v1/auth/register', '', { name, email, password }).expect(202);
   await User.updateOne(
     { email: email.toLowerCase() },
-    { $set: { emailVerifiedAt: new Date() } },
+    { $set: { emailVerifiedAt: new Date(), plan: 'pro' } },
   );
   const res = await send('post', '/api/v1/auth/login', '', { email, password }).expect(200);
   return {
@@ -309,6 +309,7 @@ describe('Milestone 4 — Module A Rental Engine, Multi-Duration, Room Lock & Da
       propertyId: prop.id,
       amount: 255000,
       method: 'QRIS',
+      paidAt: '2026-11-24T12:00:00+07:00',
     }, { 'Idempotency-Key': 'pay-rapel-255k' }).expect(201);
 
     const rentalPaid = await send('get', `${rBase}/${rentalId}`, staff.cookie).expect(200);
@@ -318,6 +319,7 @@ describe('Milestone 4 — Module A Rental Engine, Multi-Duration, Room Lock & Da
     // 6. Tambah Denda Late Check-Out Rp 30.000 -> status kembali PARTIAL
     await send('post', `${rBase}/${rentalId}/late-fee`, staff.cookie, {
       amount: 30000,
+      entryDate: '2026-11-12T20:00:00+07:00',
     }, { 'Idempotency-Key': 'late-fee-30k' }).expect(201);
 
     // Kebijakan properti allowStaffCheckOutWithDebt = false -> Staff ditolak 403!
@@ -381,12 +383,13 @@ describe('Milestone 4 — Module A Rental Engine, Multi-Duration, Room Lock & Da
     assert.deepEqual(statuses, [201, 409]);
 
     const winner = res1.status === 201 ? res1.body.rental : res2.body.rental;
+    const otherTenantId = winner.tenantId === debby.id ? tenant2.id : debby.id;
 
     // Back-to-back check-out 18:00 -> check-in 18:00 (buffer = 0) HARUS DIIZINKAN
     const backToBack = await send('post', rBase, owner.cookie, {
       propertyId: prop.id,
       roomId: room.id,
-      tenantId: tenant2.id,
+      tenantId: otherTenantId,
       ratePlanId: solo.id,
       checkInAt: '2026-12-02T18:00:00+07:00',
       checkOutAt: '2026-12-03T18:00:00+07:00',

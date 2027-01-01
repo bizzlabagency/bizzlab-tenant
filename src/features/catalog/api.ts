@@ -32,8 +32,13 @@ export interface CatalogItem {
   name: string;
   category: CatalogCategory;
   unitPrice: number;
+  costPrice: number;
   unitLabel: string;
   description: string;
+  trackStock: boolean;
+  stockQuantity: number;
+  lowStockThreshold: number;
+  isLowStock: boolean;
   isActive: boolean;
 }
 
@@ -87,7 +92,11 @@ export function createCatalogItemApi(
     name: string;
     category: CatalogCategory;
     unitPrice: number;
+    costPrice?: number;
     unitLabel?: string;
+    trackStock?: boolean;
+    stockQuantity?: number;
+    lowStockThreshold?: number;
   },
 ) {
   return apiRequest<{ catalogItem: CatalogItem }>(

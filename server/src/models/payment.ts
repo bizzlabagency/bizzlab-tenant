@@ -29,6 +29,8 @@ export interface PaymentFields {
   overpaymentAmount: number;
   ledgerEntryId: Types.ObjectId;
   tipLedgerEntryId: Types.ObjectId | null;
+  proofFileKey: string | null;
+  proofMime: string | null;
   notes: string;
   createdBy: Types.ObjectId;
   createdAt?: Date;
@@ -96,6 +98,8 @@ const paymentSchema = new mongoose.Schema<PaymentFields>(
       default: null,
       immutable: true,
     },
+    proofFileKey: { type: String, default: null, immutable: true },
+    proofMime: { type: String, default: null, immutable: true },
     notes: { type: String, default: '', trim: true, maxlength: 1000, immutable: true },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

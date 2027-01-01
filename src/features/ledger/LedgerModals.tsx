@@ -18,6 +18,7 @@ import {
 } from '@/features/tenants/api';
 import { useWorkspace } from '@/features/workspace/context';
 import { ApiError } from '@/lib/api/errors';
+import { fileToDataUrl } from '@/lib/files';
 import { formatDate, formatIdr } from '@/lib/format';
 
 /**
@@ -270,6 +271,8 @@ export function RecordPaymentModal({
     'TIP',
   );
   const [notes, setNotes] = useState('');
+  const [proofBase64, setProofBase64] = useState<string | undefined>(undefined);
+  const [proofName, setProofName] = useState('');
 
   const amount = Math.max(0, Math.trunc(Number(amountStr) || 0));
 
@@ -322,12 +325,15 @@ export function RecordPaymentModal({
           : {}),
         ...(overpaymentAmount > 0 ? { overpaymentHandling: overpayHandling } : {}),
         notes: notes.trim() || undefined,
+        ...(proofBase64 ? { proofFileBase64: proofBase64 } : {}),
       }),
     onSuccess: (res) => {
       setAmountStr('');
       setExternalRef('');
       setManualMap({});
       setNotes('');
+      setProofBase64(undefined);
+      setProofName('');
       void qc.invalidateQueries({ queryKey: ['ledger', active.id, tenantId] });
       void qc.invalidateQueries({ queryKey: ['tenants', active.id] });
       void qc.invalidateQueries({ queryKey: ['rentals', active.id] });
@@ -527,6 +533,63 @@ export function RecordPaymentModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
+        </div>
+
+        <div className="rounded-xl border border-dashed border-border bg-surface-alt/30 p-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-medium text-text">
+                Upload Bukti Transfer / Struk QRIS{' '}
+                <span className="font-normal text-muted">(Opsional)</span>
+              </p>
+              <p className="text-muted">
+                JPG, PNG, WEBP, atau PDF (maks 5 MB). Terenkripsi per workspace.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {proofName ? (
+                <>
+                  <span className="max-w-40 truncate font-medium text-primary">
+                    {proofName}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      setProofBase64(undefined);
+                      setProofName('');
+                    }}
+                  >
+                    Hapus
+                  </Button>
+                </>
+              ) : (
+                <label className="cursor-pointer rounded-lg border border-border bg-surface px-3 py-1.5 font-medium text-text hover:bg-surface-alt">
+                  Pilih File
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      if (file.size > 5 * 1024 * 1024) {
+                        pushToast('Ukuran bukti transfer maksimal 5 MB', 'error');
+                        return;
+                      }
+                      try {
+                        setProofBase64(await fileToDataUrl(file));
+                        setProofName(file.name);
+                      } catch {
+                        pushToast('Gagal membaca file bukti transfer', 'error');
+                      }
+                    }}
+                  />
+                </label>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">

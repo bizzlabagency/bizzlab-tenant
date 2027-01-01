@@ -60,6 +60,7 @@ export interface RentalTransactionFields {
   actualCheckInAt: Date | null;
   actualCheckOutAt: Date | null;
   bookingStatus: BookingStatus;
+  autoRenew: boolean;
   segments: RentalSegment[];
   billingSummary: RentalBillingSummary;
   notes: string;
@@ -165,6 +166,7 @@ const rentalTransactionSchema = new mongoose.Schema<RentalTransactionFields>(
       enum: BOOKING_STATUSES,
       default: 'RESERVED',
     },
+    autoRenew: { type: Boolean, default: false },
     segments: { type: [segmentSchema], default: [] },
     billingSummary: { type: billingSummarySchema, default: () => ({}) },
     notes: { type: String, default: '', trim: true, maxlength: 1000 },

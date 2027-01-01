@@ -35,12 +35,21 @@ import {
   listMembers,
   removeMember,
 } from '../services/members.js';
+import {
+  assertCanCreateWorkspaceInSession,
+  assertWorkspaceFeature,
+  getWorkspaceBillingUsage,
+} from '../services/plan-enforcement.js';
 import { createSessionService } from '../services/session.js';
 import { AppError } from '../utils/app-error.js';
 import { dashboardRouter } from './dashboard.js';
+import { expenseRouter } from './expenses.js';
+import { importRouter } from './imports.js';
+import { notificationRouter } from './notifications.js';
 import { paymentRouter } from './payments.js';
 import { propertyRouter } from './properties.js';
 import { rentalRouter } from './rentals.js';
+import { reportRouter } from './reports.js';
 import { tenantRouter } from './tenants.js';
 
 const toPublicWorkspace = (
@@ -84,6 +93,7 @@ export function workspaceRouter({ env, mailer }: { env: AppEnv; mailer: Mailer }
     const slug = toSlug(name);
 
     await mongoose.connection.transaction(async (session) => {
+      await assertCanCreateWorkspaceInSession(userId, session);
       await Workspace.create(
         [{ _id: workspaceId, name, slug, createdBy: userId, ownerId: userId }],
         { session },
@@ -262,6 +272,7 @@ export function workspaceRouter({ env, mailer }: { env: AppEnv; mailer: Mailer }
     inviteLimiter,
     validate({ body: inviteBody }),
     async (req, res) => {
+      await assertWorkspaceFeature(req.workspace!.id, 'team_members');
       const { email, role, assignedPropertyIds } = req.validated?.body as InviteBody;
 
       const { token, ...invitation } = await createInvitation({
@@ -368,11 +379,26 @@ export function workspaceRouter({ env, mailer }: { env: AppEnv; mailer: Mailer }
     },
   );
 
+  router.get('/:workspaceId/billing', requireWorkspace, async (req, res) => {
+    const billing = await getWorkspaceBillingUsage(
+      req.workspace!.id,
+      req.user!.id,
+    );
+    res.json({
+      ...billing,
+      salesWhatsappNumber: env.SALES_WHATSAPP_NUMBER,
+    });
+  });
+
   router.use('/:workspaceId/properties', requireWorkspace, propertyRouter());
   router.use('/:workspaceId/tenants', requireWorkspace, tenantRouter({ env }));
-  router.use('/:workspaceId/payments', requireWorkspace, paymentRouter());
+  router.use('/:workspaceId/payments', requireWorkspace, paymentRouter({ env }));
   router.use('/:workspaceId/rentals', requireWorkspace, rentalRouter());
   router.use('/:workspaceId/dashboard', requireWorkspace, dashboardRouter());
+  router.use('/:workspaceId/expenses', requireWorkspace, expenseRouter({ env }));
+  router.use('/:workspaceId/notifications', requireWorkspace, notificationRouter());
+  router.use('/:workspaceId/reports', requireWorkspace, reportRouter());
+  router.use('/:workspaceId/imports', requireWorkspace, importRouter());
 
   return router;
 }

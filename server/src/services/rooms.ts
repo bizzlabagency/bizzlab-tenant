@@ -20,6 +20,7 @@ import type {
 } from '../schemas/room.js';
 import { AppError } from '../utils/app-error.js';
 import { diffChanges, recordAudit } from './audit.js';
+import { assertCanCreateRoomInSession } from './plan-enforcement.js';
 
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 const notFound = () =>
@@ -236,6 +237,10 @@ export async function createRoom(input: {
   let created: RoomDocument | null = null;
 
   await mongoose.connection.transaction(async (session) => {
+    if ((body.operationalStatus ?? 'AVAILABLE') !== 'INACTIVE') {
+      await assertCanCreateRoomInSession(workspaceId, session);
+    }
+
     const roomTypeId = body.roomTypeId
       ? await assertRoomTypeInProperty(
           workspaceId,
@@ -359,6 +364,9 @@ export async function updateRoomStatus(input: {
       propertyId,
     }).session(session);
     if (!doc) throw notFound();
+    if (doc.operationalStatus === 'INACTIVE' && body.operationalStatus !== 'INACTIVE') {
+      await assertCanCreateRoomInSession(workspaceId, session);
+    }
 
     const before = doc.toObject();
     doc.operationalStatus = body.operationalStatus;

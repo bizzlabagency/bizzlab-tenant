@@ -6,7 +6,7 @@ import {
   paymentStatusTone,
   roomStatusTone,
 } from '@/lib/semantic-badges';
-import { isValidTheme } from '@/lib/theme';
+import { isValidTheme, normalizeTheme } from '@/lib/theme';
 
 describe('format & semantic utilities', () => {
   it('formats positive, zero, and negative IDR cleanly', () => {
@@ -23,7 +23,10 @@ describe('format & semantic utilities', () => {
   it('validates BizzLab theme values', () => {
     expect(isValidTheme('default')).toBe(true);
     expect(isValidTheme('dark')).toBe(true);
-    expect(isValidTheme('pro')).toBe(true);
+    expect(isValidTheme('executive')).toBe(true);
+    expect(isValidTheme('obsidian_gold')).toBe(true);
+    expect(isValidTheme('aurora')).toBe(true);
+    expect(normalizeTheme('pro')).toBe('executive');
     expect(isValidTheme('invalid')).toBe(false);
   });
 

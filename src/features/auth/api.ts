@@ -11,6 +11,7 @@ export interface PublicUser {
   plan: 'free' | 'pro';
   planExpiresAt: string | null;
   theme: UserTheme;
+  isSuperAdmin?: boolean;
   createdAt: string;
 }
 
@@ -99,17 +100,26 @@ export function changePasswordApi(body: {
   });
 }
 
+// Cache sementara di memori agar React 19 StrictMode (yang memanggil initializer useState 2x di dev)
+// tidak kehilangan #token= pada pemanggilan kedua setelah hash dibersihkan dari URL bar.
+let cachedHashToken: { path: string; token: string } | null = null;
+
 export function readAndClearHashToken(): string {
+  const path = window.location.pathname;
   const hash = window.location.hash;
   const match = hash.match(/token=([^&]+)/);
   if (match?.[1]) {
     const token = decodeURIComponent(match[1]);
+    cachedHashToken = { path, token };
     window.history.replaceState(
       null,
       '',
       window.location.pathname + window.location.search,
     );
     return token;
+  }
+  if (cachedHashToken && cachedHashToken.path === path) {
+    return cachedHashToken.token;
   }
   return '';
 }

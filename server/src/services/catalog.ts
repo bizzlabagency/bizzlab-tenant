@@ -1,5 +1,6 @@
 import mongoose, { type ClientSession, type Types } from 'mongoose';
 
+import type { WorkspaceContext } from '../middleware/workspace.js';
 import {
   CatalogItem,
   type CatalogCategory,
@@ -14,14 +15,22 @@ import {
 } from '../models/rate-plan.js';
 import { Room } from '../models/room.js';
 import { RoomType } from '../models/room-type.js';
+import {
+  StockMovement,
+  type StockMovementDocument,
+  type StockMovementFields,
+} from '../models/stock-movement.js';
 import type {
   CreateCatalogItemBody,
   CreateRatePlanBody,
   UpdateCatalogItemBody,
   UpdateRatePlanBody,
 } from '../schemas/catalog.js';
+import type { StockAdjustmentBody } from '../schemas/release2.js';
 import { AppError } from '../utils/app-error.js';
 import { diffChanges, recordAudit } from './audit.js';
+import { createExpenseInSession, toPublicExpense } from './expenses.js';
+import { assertWorkspaceFeature } from './plan-enforcement.js';
 
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 const notFound = () =>
@@ -47,8 +56,12 @@ const CATALOG_AUDIT = [
   'name',
   'category',
   'unitPrice',
+  'costPrice',
   'unitLabel',
   'description',
+  'trackStock',
+  'stockQuantity',
+  'lowStockThreshold',
   'isActive',
 ] as const;
 
@@ -79,17 +92,46 @@ export function toPublicRatePlan(
 export function toPublicCatalogItem(
   doc: (CatalogItemFields & { _id: Types.ObjectId }) | CatalogItemDocument,
 ) {
+  const trackStock = Boolean(doc.trackStock);
+  const stockQuantity = doc.stockQuantity ?? 0;
+  const lowStockThreshold = doc.lowStockThreshold ?? 5;
   return {
     id: doc._id.toString(),
     propertyId: doc.propertyId.toString(),
     name: doc.name,
     category: doc.category,
     unitPrice: doc.unitPrice,
+    costPrice: doc.costPrice ?? 0,
     unitLabel: doc.unitLabel,
     description: doc.description,
+    trackStock,
+    stockQuantity,
+    lowStockThreshold,
+    isLowStock: trackStock && stockQuantity <= lowStockThreshold,
     isActive: doc.isActive,
     createdAt: doc.createdAt ?? null,
     updatedAt: doc.updatedAt ?? null,
+  };
+}
+
+export function toPublicStockMovement(
+  doc: (StockMovementFields & { _id: Types.ObjectId }) | StockMovementDocument,
+) {
+  return {
+    id: doc._id.toString(),
+    propertyId: doc.propertyId.toString(),
+    catalogItemId: doc.catalogItemId.toString(),
+    movementType: doc.movementType,
+    quantityDelta: doc.quantityDelta,
+    stockAfter: doc.stockAfter,
+    unitCostSnapshot: doc.unitCostSnapshot,
+    linkedLedgerEntryId: doc.linkedLedgerEntryId
+      ? doc.linkedLedgerEntryId.toString()
+      : null,
+    linkedExpenseId: doc.linkedExpenseId ? doc.linkedExpenseId.toString() : null,
+    notes: doc.notes,
+    createdBy: doc.createdBy.toString(),
+    createdAt: doc.createdAt ?? null,
   };
 }
 
@@ -321,6 +363,13 @@ export async function createCatalogItem(input: {
   let created: CatalogItemDocument | null = null;
 
   await mongoose.connection.transaction(async (session) => {
+    const trackStock = body.trackStock ?? false;
+    const stockQuantity = trackStock ? (body.stockQuantity ?? 0) : 0;
+    const costPrice = body.costPrice ?? 0;
+
+    if (trackStock) {
+      await assertWorkspaceFeature(workspaceId, 'stock_tracking', session);
+    }
     const [doc] = await CatalogItem.create(
       [
         {
@@ -329,13 +378,38 @@ export async function createCatalogItem(input: {
           name: body.name,
           category: body.category,
           unitPrice: body.unitPrice,
+          costPrice,
           unitLabel: body.unitLabel ?? 'pcs',
           description: body.description ?? '',
+          trackStock,
+          stockQuantity,
+          lowStockThreshold: body.lowStockThreshold ?? 5,
         },
       ],
       { session },
     );
     created = doc;
+
+    if (trackStock && stockQuantity > 0) {
+      await StockMovement.create(
+        [
+          {
+            workspaceId,
+            propertyId,
+            catalogItemId: doc._id,
+            movementType: 'RESTOCK',
+            quantityDelta: stockQuantity,
+            stockAfter: stockQuantity,
+            unitCostSnapshot: costPrice,
+            linkedLedgerEntryId: null,
+            linkedExpenseId: null,
+            notes: 'Stok awal item katalog',
+            createdBy: new mongoose.Types.ObjectId(actorId),
+          },
+        ],
+        { session },
+      );
+    }
 
     await recordAudit(
       {
@@ -378,8 +452,16 @@ export async function updateCatalogItem(input: {
     if (body.name !== undefined) doc.name = body.name;
     if (body.category !== undefined) doc.category = body.category;
     if (body.unitPrice !== undefined) doc.unitPrice = body.unitPrice;
+    if (body.costPrice !== undefined) doc.costPrice = body.costPrice;
     if (body.unitLabel !== undefined) doc.unitLabel = body.unitLabel;
     if (body.description !== undefined) doc.description = body.description;
+    if (body.trackStock === true && !doc.trackStock) {
+      await assertWorkspaceFeature(workspaceId, 'stock_tracking', session);
+    }
+    if (body.trackStock !== undefined) doc.trackStock = body.trackStock;
+    if (body.lowStockThreshold !== undefined) {
+      doc.lowStockThreshold = body.lowStockThreshold;
+    }
     if (body.isActive !== undefined) doc.isActive = body.isActive;
 
     await doc.save({ session });
@@ -403,4 +485,175 @@ export async function updateCatalogItem(input: {
   });
 
   return toPublicCatalogItem(updated!);
+}
+
+export async function adjustCatalogStock(input: {
+  workspace: WorkspaceContext;
+  propertyId: string;
+  catalogItemId: string;
+  actorId: string;
+  body: StockAdjustmentBody;
+}) {
+  const { workspace, propertyId, catalogItemId, actorId, body } = input;
+  if (!OBJECT_ID_RE.test(catalogItemId)) throw notFound();
+  await assertWorkspaceFeature(workspace.id, 'stock_tracking');
+
+  if (
+    (body.movementType === 'ADJUSTMENT' || body.quantityDelta < 0) &&
+    workspace.role !== 'owner' &&
+    workspace.role !== 'admin'
+  ) {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'Penyesuaian stok (opname/pengurangan) hanya diizinkan untuk Owner atau Admin',
+    );
+  }
+
+  if (body.movementType === 'RESTOCK' && body.quantityDelta < 0) {
+    throw new AppError(
+      400,
+      'INVALID_RESTOCK_QUANTITY',
+      'Restock harus memiliki jumlah penambahan stok positif',
+    );
+  }
+
+  let updatedItem: CatalogItemDocument | null = null;
+  let createdMovement: StockMovementDocument | null = null;
+  let linkedExpensePublic: ReturnType<typeof toPublicExpense> | null = null;
+
+  await mongoose.connection.transaction(async (session) => {
+    const item = await CatalogItem.findOne({
+      _id: catalogItemId,
+      workspaceId: workspace.id,
+      propertyId,
+    }).session(session);
+    if (!item) throw notFound();
+
+    if (!item.trackStock) {
+      throw new AppError(
+        400,
+        'STOCK_TRACKING_DISABLED',
+        'Aktifkan pelacakan stok (trackStock) pada item ini terlebih dahulu',
+      );
+    }
+
+    const stockBefore = item.stockQuantity;
+    const stockAfter = stockBefore + body.quantityDelta;
+    if (stockAfter < 0) {
+      throw new AppError(
+        409,
+        'INSUFFICIENT_STOCK',
+        `Stok ${item.name} tidak mencukupi (tersedia: ${stockBefore} ${item.unitLabel})`,
+      );
+    }
+
+    const unitCost = body.unitCost ?? item.costPrice ?? 0;
+    if (body.unitCost !== undefined) {
+      item.costPrice = body.unitCost;
+    }
+    item.stockQuantity = stockAfter;
+    await item.save({ session });
+    updatedItem = item;
+
+    let linkedExpenseId: Types.ObjectId | null = null;
+    if (body.movementType === 'RESTOCK' && body.recordAsExpense) {
+      const totalCost = unitCost * body.quantityDelta;
+      if (totalCost < 1) {
+        throw new AppError(
+          400,
+          'INVALID_EXPENSE_COST',
+          'Isi harga beli (unitCost) > Rp 0 untuk otomatis mencatat pengeluaran belanja stok',
+        );
+      }
+
+      const exp = await createExpenseInSession({
+        workspaceId: workspace.id,
+        propertyId: item.propertyId,
+        actorId,
+        category: 'RESTOCK_INVENTORY',
+        description: `Restock ${item.name} (+${body.quantityDelta} ${item.unitLabel})`,
+        amount: totalCost,
+        method: body.expenseMethod ?? 'CASH',
+        expenseDate: new Date(),
+        vendor: body.vendor ?? '',
+        notes: body.notes ?? '',
+        session,
+      });
+      linkedExpenseId = exp._id;
+      linkedExpensePublic = toPublicExpense(exp);
+    }
+
+    const [movement] = await StockMovement.create(
+      [
+        {
+          workspaceId: workspace.id,
+          propertyId: item.propertyId,
+          catalogItemId: item._id,
+          movementType: body.movementType,
+          quantityDelta: body.quantityDelta,
+          stockAfter,
+          unitCostSnapshot: unitCost,
+          linkedLedgerEntryId: null,
+          linkedExpenseId,
+          notes: body.notes ?? '',
+          createdBy: new mongoose.Types.ObjectId(actorId),
+        },
+      ],
+      { session },
+    );
+    createdMovement = movement;
+
+    await recordAudit(
+      {
+        workspaceId: workspace.id,
+        actorId,
+        action: 'catalog_item.stock_adjusted',
+        entityType: 'catalog_item',
+        entityId: item._id,
+        changes: {
+          stockQuantity: { before: stockBefore, after: stockAfter },
+        },
+        metadata: {
+          propertyId,
+          movementType: body.movementType,
+          quantityDelta: body.quantityDelta,
+          linkedExpenseId: linkedExpenseId ? linkedExpenseId.toString() : null,
+        },
+      },
+      session,
+    );
+  });
+
+  return {
+    item: toPublicCatalogItem(updatedItem!),
+    movement: toPublicStockMovement(createdMovement!),
+    expense: linkedExpensePublic,
+  };
+}
+
+export async function listStockMovements(
+  workspaceId: string,
+  propertyId: string,
+  catalogItemId: string,
+  limit = 50,
+) {
+  if (!OBJECT_ID_RE.test(catalogItemId)) throw notFound();
+  const exists = await CatalogItem.exists({
+    _id: catalogItemId,
+    workspaceId,
+    propertyId,
+  });
+  if (!exists) throw notFound();
+
+  const docs = await StockMovement.find({
+    workspaceId,
+    propertyId,
+    catalogItemId,
+  })
+    .sort({ createdAt: -1 })
+    .limit(Math.min(Math.max(limit, 1), 200))
+    .lean();
+
+  return docs.map(toPublicStockMovement);
 }

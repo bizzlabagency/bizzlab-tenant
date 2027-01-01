@@ -4,6 +4,7 @@ import {
   assertPropertyAccess,
   type WorkspaceContext,
 } from '../middleware/workspace.js';
+import { Expense } from '../models/expense.js';
 import { LedgerEntry } from '../models/ledger-entry.js';
 import { Payment } from '../models/payment.js';
 import { RentalTransaction } from '../models/rental-transaction.js';
@@ -46,39 +47,54 @@ export async function getDashboardSummary(
     new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0));
   const periodTo = options.to ?? endOfToday;
 
-  const [rooms, todayCheckIns, todayCheckOuts, activeRentals, ledgerEntries, payments, tenants] =
-    await Promise.all([
-      Room.find(scopeFilter).select('operationalStatus').lean(),
-      RentalTransaction.countDocuments({
-        ...scopeFilter,
-        bookingStatus: mongoose.trusted({ $in: ['RESERVED', 'CHECKED_IN'] }),
-        checkInAt: mongoose.trusted({ $gte: startOfToday, $lte: endOfToday }),
-      }),
-      RentalTransaction.countDocuments({
-        ...scopeFilter,
-        bookingStatus: 'CHECKED_IN',
-        checkOutAt: mongoose.trusted({ $gte: startOfToday, $lte: endOfToday }),
-      }),
-      RentalTransaction.countDocuments({
-        ...scopeFilter,
-        bookingStatus: 'CHECKED_IN',
-      }),
-      LedgerEntry.find({
-        ...scopeFilter,
-        entryDate: mongoose.trusted({ $gte: periodFrom, $lte: periodTo }),
-      })
-        .select('entryType direction amount reversedEntryId')
-        .lean(),
-      Payment.find({
-        ...scopeFilter,
-        paidAt: mongoose.trusted({ $gte: periodFrom, $lte: periodTo }),
-      })
-        .select('amount method')
-        .lean(),
-      Tenant.find({ workspaceId: workspace.id, status: 'ACTIVE' })
-        .select('displayName phone balanceSummary')
-        .lean(),
-    ]);
+  const [
+    rooms,
+    todayCheckIns,
+    todayCheckOuts,
+    activeRentals,
+    ledgerEntries,
+    payments,
+    expenses,
+    tenants,
+  ] = await Promise.all([
+    Room.find(scopeFilter).select('operationalStatus').lean(),
+    RentalTransaction.countDocuments({
+      ...scopeFilter,
+      bookingStatus: mongoose.trusted({ $in: ['RESERVED', 'CHECKED_IN'] }),
+      checkInAt: mongoose.trusted({ $gte: startOfToday, $lte: endOfToday }),
+    }),
+    RentalTransaction.countDocuments({
+      ...scopeFilter,
+      bookingStatus: 'CHECKED_IN',
+      checkOutAt: mongoose.trusted({ $gte: startOfToday, $lte: endOfToday }),
+    }),
+    RentalTransaction.countDocuments({
+      ...scopeFilter,
+      bookingStatus: 'CHECKED_IN',
+    }),
+    LedgerEntry.find({
+      ...scopeFilter,
+      entryDate: mongoose.trusted({ $gte: periodFrom, $lte: periodTo }),
+    })
+      .select('entryType direction amount reversedEntryId')
+      .lean(),
+    Payment.find({
+      ...scopeFilter,
+      paidAt: mongoose.trusted({ $gte: periodFrom, $lte: periodTo }),
+    })
+      .select('amount method')
+      .lean(),
+    Expense.find({
+      ...scopeFilter,
+      status: 'RECORDED',
+      expenseDate: mongoose.trusted({ $gte: periodFrom, $lte: periodTo }),
+    })
+      .select('amount category')
+      .lean(),
+    Tenant.find({ workspaceId: workspace.id, status: 'ACTIVE' })
+      .select('displayName phone balanceSummary')
+      .lean(),
+  ]);
 
   // 1. Occupancy
   const statusCounts = {
@@ -132,6 +148,17 @@ export async function getDashboardSummary(
     totalCashCollected += p.amount;
     byMethod[p.method] = (byMethod[p.method] ?? 0) + p.amount;
   }
+
+  // 3b. Expenses & Net Cash Flow (period)
+  let totalExpenses = 0;
+  const expensesByCategory: Record<string, number> = {};
+  for (const exp of expenses) {
+    totalExpenses += exp.amount;
+    expensesByCategory[exp.category] =
+      (expensesByCategory[exp.category] ?? 0) + exp.amount;
+  }
+  const netCashFlow = totalCashCollected - totalExpenses;
+  const netOperatingProfit = netRevenue - totalExpenses;
 
   // 4. Receivables (workspace tenants)
   let totalOutstanding = 0;
@@ -190,6 +217,16 @@ export async function getDashboardSummary(
     cashCollected: {
       total: totalCashCollected,
       byMethod,
+    },
+    expenses: {
+      total: totalExpenses,
+      byCategory: expensesByCategory,
+    },
+    cashFlow: {
+      cashIn: totalCashCollected,
+      cashOut: totalExpenses,
+      netCashFlow,
+      netOperatingProfit,
     },
     receivables: {
       totalOutstanding,

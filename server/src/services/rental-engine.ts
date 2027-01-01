@@ -30,6 +30,7 @@ import type {
 import { AppError } from '../utils/app-error.js';
 import { recordAudit } from './audit.js';
 import { nextDocumentCode } from './counter.js';
+import { assertWorkspaceFeature } from './plan-enforcement.js';
 import {
   assertPropertyInWorkspace,
   lockTenant,
@@ -64,6 +65,7 @@ export function toPublicRental(
     actualCheckInAt: doc.actualCheckInAt ?? null,
     actualCheckOutAt: doc.actualCheckOutAt ?? null,
     bookingStatus: doc.bookingStatus,
+    autoRenew: Boolean(doc.autoRenew),
     segments: (doc.segments ?? []).map((s) => ({
       segmentId: s.segmentId,
       segmentType: s.segmentType,
@@ -469,6 +471,10 @@ export async function createRental(input: {
     const property = await Property.findById(propertyId).session(session).lean();
     if (!property) throw notFound();
 
+    if (body.autoRenew) {
+      await assertWorkspaceFeature(workspace.id, 'recurring_billing', session);
+    }
+
     // 1. Room Lock (anti double-booking race condition!)
     const room = await Room.findOneAndUpdate(
       { _id: body.roomId, workspaceId: workspace.id, propertyId },
@@ -598,6 +604,7 @@ export async function createRental(input: {
           actualCheckInAt: body.checkInImmediately ? new Date() : null,
           actualCheckOutAt: null,
           bookingStatus,
+          autoRenew: Boolean(body.autoRenew),
           segments: [
             {
               segmentId,

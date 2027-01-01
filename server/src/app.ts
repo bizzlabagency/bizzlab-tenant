@@ -13,6 +13,7 @@ import { pinoHttp } from 'pino-http';
 import type { AppEnv } from './config/env.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { adminPlansRouter } from './routes/admin-plans.js';
 import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 import { invitationRouter } from './routes/invitations.js';
@@ -116,10 +117,17 @@ export function createApp({
 
   const defaultJson = express.json({ limit: '100kb' });
   app.use((req, res, next) => {
-    // Endpoint upload dokumen KTP memiliki parser limit 8mb + magic-byte validator sendiri.
+    // Endpoint upload dokumen KTP, bukti transfer, dan import Excel memiliki parser limit + magic-byte validator sendiri.
     if (
       req.path === '/api/v1/public/tenant-registration/submit' ||
       /^\/api\/v1\/workspaces\/[a-f0-9]{24}\/tenants\/[a-f0-9]{24}\/private-profile$/i.test(
+        req.path,
+      ) ||
+      /^\/api\/v1\/workspaces\/[a-f0-9]{24}\/tenants\/[a-f0-9]{24}\/payments$/i.test(
+        req.path,
+      ) ||
+      /^\/api\/v1\/workspaces\/[a-f0-9]{24}\/expenses$/i.test(req.path) ||
+      /^\/api\/v1\/workspaces\/[a-f0-9]{24}\/imports\/excel\/(preview|commit)$/i.test(
         req.path,
       )
     ) {
@@ -131,6 +139,7 @@ export function createApp({
   app.use(cookieParser());
 
   app.use('/api/v1/auth', authRouter({ env, mailer }));
+  app.use('/api/v1/admin', adminPlansRouter({ env }));
   app.use('/api/v1/public/tenant-registration', publicRegistrationRouter({ env }));
   app.use('/api/v1/workspaces', workspaceRouter({ env, mailer }));
   app.use('/api/v1/invitations', invitationRouter({ env }));

@@ -68,8 +68,12 @@ export const createCatalogItemBody = z.strictObject({
   name: z.string().trim().min(1).max(120),
   category: z.enum(CATALOG_CATEGORIES),
   unitPrice: idrAmount,
+  costPrice: idrAmount.optional(),
   unitLabel: z.string().trim().min(1).max(32).optional(),
   description: z.string().trim().max(500).optional(),
+  trackStock: z.boolean().optional(),
+  stockQuantity: z.number().int().min(0).max(1_000_000).optional(),
+  lowStockThreshold: z.number().int().min(0).max(100_000).optional(),
 });
 
 export const updateCatalogItemBody = z
@@ -77,8 +81,11 @@ export const updateCatalogItemBody = z
     name: z.string().trim().min(1).max(120).optional(),
     category: z.enum(CATALOG_CATEGORIES).optional(),
     unitPrice: idrAmount.optional(),
+    costPrice: idrAmount.optional(),
     unitLabel: z.string().trim().min(1).max(32).optional(),
     description: z.string().trim().max(500).optional(),
+    trackStock: z.boolean().optional(),
+    lowStockThreshold: z.number().int().min(0).max(100_000).optional(),
     isActive: z.boolean().optional(),
   })
   .refine((d) => Object.keys(d).length > 0, {

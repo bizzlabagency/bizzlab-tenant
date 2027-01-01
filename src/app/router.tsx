@@ -10,14 +10,19 @@ import {
   VerifyEmailPage,
 } from '@/features/auth/AuthPages';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
+import { BillingPage } from '@/features/billing/BillingPage';
+import { SuperAdminPlansPage } from '@/features/billing/SuperAdminPlansPage';
 import { CatalogPage } from '@/features/catalog/CatalogPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { ExpensesPage } from '@/features/expenses/ExpensesPage';
+import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import {
   PaymentReceiptPrintPage,
   PaymentsPage,
   TenantStatementPrintPage,
 } from '@/features/payments/PaymentsAndPrintPages';
 import { PropertiesPage } from '@/features/properties/PropertiesPage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
 import { RoomsHubPage } from '@/features/rooms/RoomsHubPage';
 import { PublicRegistrationPage } from '@/features/self-registration/PublicRegistrationPage';
 import { TenantDetailPage } from '@/features/tenants/TenantDetailPage';
@@ -84,13 +89,18 @@ export const router = createBrowserRouter([
             children: [
               { path: '/', element: <DashboardPage /> },
               { path: '/rooms', element: <RoomsHubPage /> },
+              { path: '/notifications', element: <NotificationsPage /> },
               { path: '/tenants', element: <TenantsPage /> },
               { path: '/tenants/:tenantId', element: <TenantDetailPage /> },
               { path: '/payments', element: <PaymentsPage /> },
+              { path: '/expenses', element: <ExpensesPage /> },
+              { path: '/reports', element: <ReportsPage /> },
               { path: '/catalog', element: <CatalogPage /> },
               { path: '/properties', element: <PropertiesPage /> },
               { path: '/members', element: <MembersPage /> },
               { path: '/audit-logs', element: <AuditLogPage /> },
+              { path: '/billing', element: <BillingPage /> },
+              { path: '/admin/plans', element: <SuperAdminPlansPage /> },
               { path: '/settings', element: <SettingsPage /> },
               { path: '/account', element: <AccountPage /> },
             ],

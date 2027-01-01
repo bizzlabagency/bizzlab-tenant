@@ -35,6 +35,7 @@ export interface RentalItem {
   actualCheckInAt: string | null;
   actualCheckOutAt: string | null;
   bookingStatus: BookingStatus;
+  autoRenew?: boolean;
   segments: RentalSegmentItem[];
   billingSummary: {
     rentalSubtotal: number;
@@ -120,6 +121,7 @@ export function createRentalApi(
     checkInAt: string;
     checkOutAt: string;
     checkInImmediately: boolean;
+    autoRenew?: boolean;
     discountAmount?: number;
     notes?: string;
     initialPayment?: {

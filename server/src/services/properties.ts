@@ -15,6 +15,7 @@ import type {
 } from '../schemas/property.js';
 import { AppError } from '../utils/app-error.js';
 import { diffChanges, recordAudit } from './audit.js';
+import { assertCanCreatePropertyInSession } from './plan-enforcement.js';
 
 const AUDIT_FIELDS = [
   'name',
@@ -87,6 +88,8 @@ export async function createProperty(input: {
   let created: PropertyDocument | null = null;
 
   await mongoose.connection.transaction(async (session) => {
+    await assertCanCreatePropertyInSession(workspaceId, session);
+
     const [doc] = await Property.create(
       [
         {

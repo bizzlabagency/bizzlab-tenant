@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+import { idempotency } from '../middleware/idempotency.js';
 import { requirePropertyScope } from '../middleware/property-scope.js';
 import { validate } from '../middleware/validate.js';
 import { requireRole } from '../middleware/workspace.js';
@@ -34,10 +35,16 @@ import {
   type UpdateRoomTypeBody,
 } from '../schemas/room.js';
 import {
+  stockAdjustmentBody,
+  type StockAdjustmentBody,
+} from '../schemas/release2.js';
+import {
+  adjustCatalogStock,
   createCatalogItem,
   createRatePlan,
   listCatalogItems,
   listRatePlans,
+  listStockMovements,
   updateCatalogItem,
   updateRatePlan,
 } from '../services/catalog.js';
@@ -310,6 +317,40 @@ export function propertyRouter() {
         body: req.validated?.body as UpdateCatalogItemBody,
       });
       res.json({ catalogItem });
+    },
+  );
+
+  router.post(
+    '/:propertyId/catalog-items/:catalogItemId/stock',
+    requirePropertyScope,
+    requireRole('owner', 'admin', 'staff'),
+    idempotency({ required: true }),
+    validate({ body: stockAdjustmentBody }),
+    async (req, res) => {
+      const result = await adjustCatalogStock({
+        workspace: req.workspace!,
+        propertyId: req.propertyId!,
+        catalogItemId: String(req.params.catalogItemId),
+        actorId: req.user!.id,
+        body: req.validated?.body as StockAdjustmentBody,
+      });
+      res.status(201).json(result);
+    },
+  );
+
+  router.get(
+    '/:propertyId/catalog-items/:catalogItemId/stock-movements',
+    requirePropertyScope,
+    async (req, res) => {
+      const rawLimit = Number(req.query.limit ?? 50);
+      const limit = Number.isFinite(rawLimit) ? rawLimit : 50;
+      const movements = await listStockMovements(
+        req.workspace!.id,
+        req.propertyId!,
+        String(req.params.catalogItemId),
+        limit,
+      );
+      res.json({ movements });
     },
   );
 

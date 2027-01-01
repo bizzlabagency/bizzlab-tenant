@@ -1,0 +1,156 @@
+# ==============================================================================
+# BizzLab Tenant — Production Docker Compose Stack
+# Services:
+#   - mongodb    : MongoDB 8 Replica Set (rs0) — wajib untuk transaksi ACID
+#   - mongo-init : Inisialisasi Replica Set rs0 satu kali secara idempotent
+#   - app        : BizzLab Tenant Fullstack (API + Web Same-Origin, non-root)
+#   - caddy      : Reverse Proxy + Automatic Let's Encrypt HTTPS
+#
+# Jalankan:
+#   docker compose --env-file .env.production up -d --build
+# ==============================================================================
+
+services:
+  mongodb:
+    image: mongo:8
+    container_name: bizzlab-tenant-mongo
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+    networks:
+      - internal
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try {
+            const st = rs.status();
+            quit(st.ok === 1 ? 0 : 1);
+          } catch (e) {
+            quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1);
+          }
+        "
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mongo-init:
+    image: mongo:8
+    container_name: bizzlab-tenant-mongo-init
+    restart: "no"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - internal
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mongosh --host mongodb:27017 --quiet --eval '
+          try {
+            rs.status();
+            print("[mongo-init] Replica set rs0 already initialized.");
+          } catch (e) {
+            print("[mongo-init] Initializing replica set rs0...");
+            rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongodb:27017" }] });
+          }
+        '
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          if mongosh --host mongodb:27017 --quiet --eval 'quit(rs.isMaster().ismaster ? 0 : 1)'; then
+            echo "[mongo-init] Primary elected and ready."
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "[mongo-init] Timeout waiting for primary." >&2
+        exit 1
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bizzlab-tenant-app
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      PORT: 4001
+      SERVE_WEB: "true"
+      TRUST_PROXY: "1"
+      SYNC_INDEXES_ON_START: "true"
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/bizzlab_tenant?replicaSet=rs0}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL wajib diisi di .env.production}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS wajib diisi di .env.production}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET wajib diisi di .env.production}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY wajib diisi di .env.production}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-resend}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-BizzLab Tenant <no-reply@mail.bizzlabtenant.com>}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
+      INVITE_RATE_LIMIT_MAX: ${INVITE_RATE_LIMIT_MAX:-20}
+      PUBLIC_REG_RATE_LIMIT_MAX: ${PUBLIC_REG_RATE_LIMIT_MAX:-10}
+    volumes:
+      - pii_storage:/app/storage/private
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bizzlab-tenant-caddy
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  mongo_config:
+  pii_storage:
+  caddy_data:
+  caddy_config:
