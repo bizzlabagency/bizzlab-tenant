@@ -83,8 +83,16 @@ export function ReportsPage() {
   const [exporting, setExporting] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
-  const fromIso = new Date(`${fromDate}T00:00:00.000Z`).toISOString();
-  const toIso = new Date(`${toDate}T23:59:59.999Z`).toISOString();
+  const parsedFrom = fromDate ? new Date(`${fromDate}T00:00:00.000Z`) : null;
+  const parsedTo = toDate ? new Date(`${toDate}T23:59:59.999Z`) : null;
+  const hasValidRange = Boolean(
+    parsedFrom &&
+      parsedTo &&
+      !Number.isNaN(parsedFrom.getTime()) &&
+      !Number.isNaN(parsedTo.getTime()),
+  );
+  const fromIso = hasValidRange ? parsedFrom!.toISOString() : '';
+  const toIso = hasValidRange ? parsedTo!.toISOString() : '';
 
   const reportQ = useQuery({
     queryKey: ['reports', active.id, activePropertyId, fromDate, toDate],
@@ -94,7 +102,7 @@ export function ReportsPage() {
         from: fromIso,
         to: toIso,
       }),
-    enabled: canViewAudit && Boolean(fromDate && toDate),
+    enabled: canViewAudit && hasValidRange,
   });
 
   if (!canViewAudit) {
